@@ -18,6 +18,8 @@
 - The room dialog no longer fails while PlantBrain is still starting. A single word like "Orchid" now gets the hint
   to add the species.
 - Tests find entities by their unique ID instead of a fixed entity ID and report what failed during setup.
+- Fixed: changing the placement select (or repotting) reloaded PlantBrain. Home Assistant runs the update
+  listener right inside the settings update, so the internal check value is now set before the write.
 
 ## 0.4.0
 - One PlantBrain entry (like Battery Notes or Hue): global settings for weather, sun, outdoor sensors, the rules for

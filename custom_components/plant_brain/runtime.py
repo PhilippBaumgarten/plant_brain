@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Mapping
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -36,11 +37,17 @@ INDEX_KEY = f"{DOMAIN}.index"
 type PlantBrainConfigEntry = ConfigEntry[PlantBrainRuntime]
 
 
-def config_fingerprint(entry: ConfigEntry) -> str:
-    """Everything the user configures: options and all sub-entries."""
+def config_fingerprint(entry: ConfigEntry, pending: dict[str, Mapping[str, Any]] | None = None) -> str:
+    """Everything the user configures: options and all sub-entries.
+
+    `pending` replaces the data of sub-entries that are about to be written, so the
+    fingerprint can be set before the write (update listeners may run during it).
+    """
+    pending = pending or {}
     return json.dumps({
         "options": dict(entry.options),
-        "subentries": {sid: [sub.subentry_type, sub.title, dict(sub.data)] for sid, sub in entry.subentries.items()},
+        "subentries": {sid: [sub.subentry_type, sub.title, dict(pending.get(sid, sub.data))]
+                       for sid, sub in entry.subentries.items()},
     }, sort_keys=True, default=str)
 
 
@@ -111,8 +118,9 @@ class PlantBrainRuntime:
     def async_update_plant_data(self, subentry_id: str, data: dict[str, Any]) -> None:
         """Write plant settings changed by the integration itself (no reload)."""
         subentry = self.entry.subentries[subentry_id]
+        # first the fingerprint: Home Assistant starts the update listener eagerly, inside the update call
+        self.fingerprint = config_fingerprint(self.entry, {subentry_id: data})
         self.hass.config_entries.async_update_subentry(self.entry, subentry, data=data)
-        self.fingerprint = config_fingerprint(self.entry)
 
     @callback
     def async_plant_updated(self) -> None:
