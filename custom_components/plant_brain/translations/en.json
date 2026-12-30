@@ -1,0 +1,824 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up PlantBrain",
+        "description": "Weather in use: **{weather}**. Found on its device: {found}. PlantBrain uses the weather, the sun position and the outdoor sensors for all plants: light through each window, cold window panes, heating season and heat warnings.",
+        "data": {
+          "weather_entity": "Weather",
+          "sun_entity": "Sun"
+        },
+        "data_description": {
+          "weather_entity": "Forecast for heat and frost warnings. A Deutscher Wetterdienst (DWD) weather entity is chosen first if installed.",
+          "sun_entity": "Sun position for the light at each window. Leave empty to calculate it from the home location."
+        },
+        "sections": {
+          "outdoor_sensors": {
+            "name": "Outdoor sensors",
+            "description": "Optional. Better values than the weather entity, like your own outdoor sensor or the DWD hourly sensors.",
+            "data": {
+              "outdoor_temperature_sensor": "Outdoor temperature",
+              "outdoor_humidity_sensor": "Outdoor humidity",
+              "irradiance_sensor": "Sun irradiance",
+              "cloud_coverage_sensor": "Cloud coverage",
+              "precipitation_sensor": "Precipitation"
+            },
+            "data_description": {
+              "outdoor_temperature_sensor": "Leave empty to use the weather entity or a temperature sensor of its device.",
+              "outdoor_humidity_sensor": "Leave empty to use the weather entity.",
+              "irradiance_sensor": "Global radiation in W/m², like the DWD sensor Sun irradiance. Leave empty to use the sensor of the weather device, else the sun position and the cloud cover.",
+              "cloud_coverage_sensor": "Cloud cover in %. Leave empty to use the weather device or the forecast.",
+              "precipitation_sensor": "Only used for plants outside in the rain."
+            }
+          },
+          "room_detection": {
+            "name": "Room sensors",
+            "description": "Which devices may tell the climate of a room. Door and window contacts measure the cold frame and are never used for temperature; their open state is used for draft warnings.",
+            "data": {
+              "source_classes": "Use these devices"
+            },
+            "data_description": {
+              "source_classes": "Applies to rooms without pinned sensors. Pin sensors of a room with Pin room sensors."
+            }
+          },
+          "physics": {
+            "name": "Physics",
+            "description": "Start values. Change them only if your home differs.",
+            "data": {
+              "window_transmission": "Light through the glass",
+              "heating_limit": "Heating limit temperature",
+              "radiator_offset": "Warm air above the radiator"
+            },
+            "data_description": {
+              "window_transmission": "Share of daylight that passes the window. Double glazing about 70 %, triple glazing about 55 %.",
+              "heating_limit": "Daily mean outdoor temperature below which the heating runs. Used where no thermostat is known.",
+              "radiator_offset": "Extra warmth at a plant on the windowsill above a radiator that is fully on."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "A selected entity does not exist."
+    },
+    "abort": {
+      "single_instance_allowed": "PlantBrain is already set up. Add plants on its page."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Global settings",
+        "description": "Weather in use: **{weather}**. Found on its device: {found}. PlantBrain uses the weather, the sun position and the outdoor sensors for all plants: light through each window, cold window panes, heating season and heat warnings.",
+        "data": {
+          "weather_entity": "Weather",
+          "sun_entity": "Sun"
+        },
+        "data_description": {
+          "weather_entity": "Forecast for heat and frost warnings. A Deutscher Wetterdienst (DWD) weather entity is chosen first if installed.",
+          "sun_entity": "Sun position for the light at each window. Leave empty to calculate it from the home location."
+        },
+        "sections": {
+          "outdoor_sensors": {
+            "name": "Outdoor sensors",
+            "description": "Optional. Better values than the weather entity, like your own outdoor sensor or the DWD hourly sensors.",
+            "data": {
+              "outdoor_temperature_sensor": "Outdoor temperature",
+              "outdoor_humidity_sensor": "Outdoor humidity",
+              "irradiance_sensor": "Sun irradiance",
+              "cloud_coverage_sensor": "Cloud coverage",
+              "precipitation_sensor": "Precipitation"
+            },
+            "data_description": {
+              "outdoor_temperature_sensor": "Leave empty to use the weather entity or a temperature sensor of its device.",
+              "outdoor_humidity_sensor": "Leave empty to use the weather entity.",
+              "irradiance_sensor": "Global radiation in W/m², like the DWD sensor Sun irradiance. Leave empty to use the sensor of the weather device, else the sun position and the cloud cover.",
+              "cloud_coverage_sensor": "Cloud cover in %. Leave empty to use the weather device or the forecast.",
+              "precipitation_sensor": "Only used for plants outside in the rain."
+            }
+          },
+          "room_detection": {
+            "name": "Room sensors",
+            "description": "Which devices may tell the climate of a room. Door and window contacts measure the cold frame and are never used for temperature; their open state is used for draft warnings.",
+            "data": {
+              "source_classes": "Use these devices"
+            },
+            "data_description": {
+              "source_classes": "Applies to rooms without pinned sensors. Pin sensors of a room with Pin room sensors."
+            }
+          },
+          "physics": {
+            "name": "Physics",
+            "description": "Start values. Change them only if your home differs.",
+            "data": {
+              "window_transmission": "Light through the glass",
+              "heating_limit": "Heating limit temperature",
+              "radiator_offset": "Warm air above the radiator"
+            },
+            "data_description": {
+              "window_transmission": "Share of daylight that passes the window. Double glazing about 70 %, triple glazing about 55 %.",
+              "heating_limit": "Daily mean outdoor temperature below which the heating runs. Used where no thermostat is known.",
+              "radiator_offset": "Extra warmth at a plant on the windowsill above a radiator that is fully on."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "A selected entity does not exist."
+    }
+  },
+  "config_subentries": {
+    "plant": {
+      "entry_type": "Plant",
+      "initiate_flow": {
+        "user": "Add plant",
+        "reconfigure": "Change plant"
+      },
+      "step": {
+        "user": {
+          "title": "Identify the plant",
+          "description": "Enter the botanical name as precisely as you know it. PlantBrain checks it in the GBIF plant name index and uses it to find the care data. The friendly name is what you see in Home Assistant; you can change it any time.",
+          "data": {
+            "botanical_name": "Botanical name",
+            "display_name": "Friendly name"
+          },
+          "data_description": {
+            "botanical_name": "Genus and species, like Barkeria skinneri. Cultivars in single quotes: Monstera deliciosa 'Thai Constellation'. Species unknown: Phalaenopsis hybrid.",
+            "display_name": "What you see in Home Assistant, like Orchid. Leave empty to use the common name from the care data or the botanical name."
+          }
+        },
+        "name_synonym": {
+          "title": "Newer name available",
+          "description": "**{entered}** is an older name (synonym). The accepted name is **{suggestion}** (family {family}). Care data is found under both names.",
+          "menu_options": {
+            "use_suggestion": "Use the accepted name",
+            "keep_name": "Keep my name",
+            "edit_name": "Edit the name"
+          }
+        },
+        "name_corrected": {
+          "title": "Check the spelling",
+          "description": "The plant name index found **{suggestion}** (family {family}) for **{entered}**.",
+          "menu_options": {
+            "use_suggestion": "Use the suggested name",
+            "keep_name": "Keep my name",
+            "edit_name": "Edit the name"
+          }
+        },
+        "name_unknown": {
+          "title": "Name not found",
+          "description": "**{entered}** was not found as a plant in the GBIF plant name index. Check the spelling, or keep the name if you are sure, like for a new hybrid.",
+          "menu_options": {
+            "keep_name": "Keep my name",
+            "edit_name": "Edit the name"
+          }
+        },
+        "location": {
+          "title": "Location",
+          "description": "The room is the area of the plant device. PlantBrain uses the climate of that room automatically. To move the plant later, change the area of its device.",
+          "data": {
+            "area": "Room",
+            "placement": "Placement",
+            "window_direction": "Window direction",
+            "light_factor": "Light factor"
+          },
+          "data_description": {
+            "area": "Assigned to the plant device when it is created.",
+            "placement": "Where in the room the plant stands. Above a radiator the air is warmer and much drier; at the window pane it is colder on winter nights.",
+            "window_direction": "Direction the window faces. Drives the sun through the window, the rotate reminder and the heat warning.",
+            "light_factor": "Correction for shade, like a curtain or a tree in front of the window: 1 = as calculated. Leave empty for the typical value of the placement."
+          },
+          "sections": {
+            "plant_sensors": {
+              "name": "Sensors at the plant",
+              "description": "Only for a sensor standing right at the plant. Otherwise the sensors of the room are used.",
+              "data": {
+                "temperature_sensor": "Temperature at the plant",
+                "humidity_sensor": "Humidity at the plant",
+                "illuminance_sensor": "Light at the plant"
+              },
+              "data_description": {
+                "temperature_sensor": "Replaces the room temperature and the radiator estimate.",
+                "humidity_sensor": "Replaces the room humidity and the radiator estimate.",
+                "illuminance_sensor": "Replaces the window light model."
+              }
+            },
+            "light_extras": {
+              "name": "Blinds and grow light",
+              "description": "Optional.",
+              "data": {
+                "cover_entity": "Blind or shutter",
+                "grow_light": "Grow light",
+                "grow_light_ppfd": "Grow light strength"
+              },
+              "data_description": {
+                "cover_entity": "A closed blind reduces the window light.",
+                "grow_light": "Adds light while it is on.",
+                "grow_light_ppfd": "Light at the plant while the grow light is on (PPFD), from the lamp data sheet."
+              }
+            }
+          }
+        },
+        "pot": {
+          "title": "Pot and care history",
+          "description": "Small pots and terracotta dry out faster. The dates are optional.",
+          "data": {
+            "pot_diameter_cm": "Pot diameter",
+            "pot_material": "Pot material",
+            "last_watered": "Last watered",
+            "last_fertilized": "Last fertilized",
+            "last_repotted": "Last repotted"
+          },
+          "data_description": {
+            "pot_diameter_cm": "Inner diameter at the top of the pot.",
+            "pot_material": "Terracotta loses more water than plastic.",
+            "last_watered": "Leave empty if watered today.",
+            "last_fertilized": "Leave empty if unknown: counting starts today.",
+            "last_repotted": "Leave empty if unknown: PlantBrain asks in the next repotting window."
+          },
+          "sections": {
+            "advanced": {
+              "name": "Advanced",
+              "description": "Usually not needed.",
+              "data": {
+                "watering_group": "Watering group",
+                "strict_verification": "Verified values only",
+                "species": "Species file"
+              },
+              "data_description": {
+                "watering_group": "Only used when the species file has no verified watering group.",
+                "strict_verification": "On: only values where at least 2 independent sources agree, one of them a specialist source. Off: on disagreement the more cautious source value is used, marked as disputed.",
+                "species": "Found automatically from the botanical name. Choose a file only to override that."
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Change plant",
+          "description": "**{plant}** ({botanical})",
+          "menu_options": {
+            "identity": "Name and species",
+            "spot": "Spot in the room",
+            "repot": "Repot",
+            "care": "Care settings and pot"
+          }
+        },
+        "identity": {
+          "title": "Name and species",
+          "description": "A new friendly name keeps all entity IDs, so automations keep working. Change the botanical name only to correct a wrong identification.",
+          "data": {
+            "botanical_name": "Botanical name",
+            "display_name": "Friendly name"
+          },
+          "data_description": {
+            "botanical_name": "Genus and species, like Barkeria skinneri. Cultivars in single quotes: Monstera deliciosa 'Thai Constellation'. Species unknown: Phalaenopsis hybrid.",
+            "display_name": "What you see in Home Assistant, like Orchid."
+          }
+        },
+        "spot": {
+          "title": "Spot in the room",
+          "description": "Current room: **{room}**. To move the plant to another room, change the area of its device: the climate of the new room is then used automatically. Here you set where in the room it stands.",
+          "data": {
+            "placement": "Placement",
+            "window_direction": "Window direction",
+            "light_factor": "Light factor"
+          },
+          "data_description": {
+            "placement": "Where in the room the plant stands. Above a radiator the air is warmer and much drier; at the window pane it is colder on winter nights.",
+            "window_direction": "Direction the window faces. Drives the sun through the window, the rotate reminder and the heat warning.",
+            "light_factor": "Correction for shade, like a curtain or a tree in front of the window: 1 = as calculated. Leave empty for the typical value of the placement."
+          },
+          "sections": {
+            "plant_sensors": {
+              "name": "Sensors at the plant",
+              "description": "Only for a sensor standing right at the plant. Otherwise the sensors of the room are used.",
+              "data": {
+                "temperature_sensor": "Temperature at the plant",
+                "humidity_sensor": "Humidity at the plant",
+                "illuminance_sensor": "Light at the plant"
+              },
+              "data_description": {
+                "temperature_sensor": "Replaces the room temperature and the radiator estimate.",
+                "humidity_sensor": "Replaces the room humidity and the radiator estimate.",
+                "illuminance_sensor": "Replaces the window light model."
+              }
+            },
+            "light_extras": {
+              "name": "Blinds and grow light",
+              "description": "Optional.",
+              "data": {
+                "cover_entity": "Blind or shutter",
+                "grow_light": "Grow light",
+                "grow_light_ppfd": "Grow light strength"
+              },
+              "data_description": {
+                "cover_entity": "A closed blind reduces the window light.",
+                "grow_light": "Adds light while it is on.",
+                "grow_light_ppfd": "Light at the plant while the grow light is on (PPFD), from the lamp data sheet."
+              }
+            }
+          }
+        },
+        "repot": {
+          "title": "Repot",
+          "description": "Current pot: {pot}. The fertilizer pause and the next repotting count from this date. The watering model is partly reset and learns faster from your next feedback. The spot stays the same.",
+          "data": {
+            "date": "Repotted on",
+            "pot_diameter_cm": "New pot diameter",
+            "pot_material": "New pot material",
+            "watered": "Watered after repotting"
+          },
+          "data_description": {
+            "date": "Today, or the day you repotted.",
+            "pot_diameter_cm": "Keep the value if only the substrate was refreshed.",
+            "pot_material": "Material of the new pot.",
+            "watered": "On: the soil counts as freshly watered. Off: the fresh substrate counts as half moist."
+          }
+        },
+        "care": {
+          "title": "Care settings and pot",
+          "description": "Correct the pot here if it was entered wrongly. For a new pot, use Repot.",
+          "data": {
+            "watering_group": "Watering group",
+            "strict_verification": "Verified values only",
+            "species": "Species file",
+            "pot_diameter_cm": "Pot diameter",
+            "pot_material": "Pot material"
+          },
+          "data_description": {
+            "watering_group": "Only used when the species file has no verified watering group.",
+            "strict_verification": "On: only values where at least 2 independent sources agree, one of them a specialist source. Off: on disagreement the more cautious source value is used, marked as disputed.",
+            "species": "Found automatically from the botanical name. Choose a file only to override that.",
+            "pot_diameter_cm": "Inner diameter at the top of the pot.",
+            "pot_material": "Terracotta loses more water than plastic."
+          }
+        }
+      },
+      "error": {
+        "entity_not_found": "A selected entity does not exist.",
+        "name_format": "This is not a botanical name. Use genus and species, like Barkeria skinneri.",
+        "name_genus_only": "Add the species, like Phalaenopsis amabilis. If it is unknown, use Phalaenopsis hybrid or the cultivar in single quotes.",
+        "name_unspecific": "Enter the species instead of sp. If it is unknown, use the genus and hybrid, like Phalaenopsis hybrid.",
+        "name_cultivar_quotes": "Write the species in lower case (Barkeria skinneri) and put cultivars in single quotes (Monstera deliciosa 'Thai Constellation').",
+        "name_exists": "Another plant already has this name."
+      },
+      "abort": {
+        "reconfigure_successful": "The plant was changed.",
+        "repotted": "Repotting logged. Pot: {pot}.",
+        "not_loaded": "PlantBrain is not loaded. Try again when Home Assistant has started."
+      }
+    },
+    "room": {
+      "entry_type": "Room",
+      "initiate_flow": {
+        "user": "Pin room sensors",
+        "reconfigure": "Change room sensors"
+      },
+      "step": {
+        "user": {
+          "title": "Pin room sensors",
+          "description": "Only needed if the automatic detection picks the wrong sensors. Pinned sensors apply to all plants in this room.",
+          "data": {
+            "area": "Room"
+          },
+          "data_description": {
+            "area": "The area of the room."
+          }
+        },
+        "sources": {
+          "title": "Sensors of {room}",
+          "description": "Pre-filled with what the automatic detection found. Devices in this room: {devices}.",
+          "data": {
+            "temperature_sources": "Temperature",
+            "humidity_sources": "Humidity",
+            "illuminance_sources": "Light",
+            "window_contacts": "Window contacts",
+            "heating_sources": "Heating"
+          },
+          "data_description": {
+            "temperature_sources": "Multisensors and thermostats like Tado. Several sources are averaged; a thermostat counts half because it sits at the radiator.",
+            "humidity_sources": "Multisensors and thermostats.",
+            "illuminance_sources": "Used for plants that do not stand at a window.",
+            "window_contacts": "Open state only (draft warning). Their temperature is never used.",
+            "heating_sources": "Radiator thermostats (heating or idle) or their heating power in %. Used for plants above a radiator."
+          }
+        },
+        "reconfigure": {
+          "title": "Sensors of {room}",
+          "description": "Devices in this room: {devices}.",
+          "data": {
+            "temperature_sources": "Temperature",
+            "humidity_sources": "Humidity",
+            "illuminance_sources": "Light",
+            "window_contacts": "Window contacts",
+            "heating_sources": "Heating"
+          },
+          "data_description": {
+            "temperature_sources": "Multisensors and thermostats like Tado. Several sources are averaged; a thermostat counts half because it sits at the radiator.",
+            "humidity_sources": "Multisensors and thermostats.",
+            "illuminance_sources": "Used for plants that do not stand at a window.",
+            "window_contacts": "Open state only (draft warning). Their temperature is never used.",
+            "heating_sources": "Radiator thermostats (heating or idle) or their heating power in %. Used for plants above a radiator."
+          }
+        }
+      },
+      "error": {
+        "entity_not_found": "A selected entity does not exist.",
+        "room_exists": "This room already has pinned sensors. Change them instead."
+      },
+      "abort": {
+        "reconfigure_successful": "The room sensors were changed."
+      }
+    }
+  },
+  "selector": {
+    "watering_group": {
+      "options": {
+        "moist": "Evenly moist",
+        "topdry": "Let the top soil dry",
+        "mostlydry": "Let mostly dry",
+        "succulent": "Succulent or cactus",
+        "orchid_bark": "Orchid in bark (soak)"
+      }
+    },
+    "pot_material": {
+      "options": {
+        "plastic": "Plastic",
+        "glazed_ceramic": "Glazed ceramic",
+        "terracotta": "Terracotta",
+        "glass": "Glass",
+        "self_watering": "Self-watering"
+      }
+    },
+    "window_direction": {
+      "options": {
+        "none": "No window",
+        "north": "North",
+        "northeast": "Northeast",
+        "east": "East",
+        "southeast": "Southeast",
+        "south": "South",
+        "southwest": "Southwest",
+        "west": "West",
+        "northwest": "Northwest"
+      }
+    },
+    "placement": {
+      "options": {
+        "room": "In the room",
+        "near_window": "Near a window (1–2 m)",
+        "windowsill": "Windowsill",
+        "windowsill_radiator": "Windowsill above a radiator",
+        "outdoor_sheltered": "Outside, sheltered",
+        "outdoor_exposed": "Outside, in the rain"
+      }
+    },
+    "source_classes": {
+      "options": {
+        "multisensor": "Multisensors (motion with temperature, humidity, light)",
+        "thermostat": "Thermostats and radiator valves (like Tado)",
+        "climate_sensor": "Climate sensors (temperature, humidity, air quality)",
+        "contact": "Door and window contacts (not recommended)",
+        "actuator": "Plugs, switches and lights (not recommended)",
+        "other": "Other devices"
+      }
+    },
+    "soil_state": {
+      "options": {
+        "wet": "Still wet, not watered",
+        "moist": "Moist, watered anyway",
+        "dry": "Dry, watered",
+        "bone_dry": "Bone dry, watered"
+      }
+    },
+    "health": {
+      "options": {
+        "healthy": "Healthy",
+        "stressed": "Stressed",
+        "sick": "Sick",
+        "resting": "Resting"
+      }
+    },
+    "task": {
+      "options": {
+        "water": "Water",
+        "fertilize": "Fertilize",
+        "repot": "Repot",
+        "rotate": "Rotate",
+        "environment": "Location"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "moisture": {
+        "name": "Estimated soil moisture"
+      },
+      "next_watering": {
+        "name": "Next watering"
+      },
+      "next_fertilizing": {
+        "name": "Next fertilizing"
+      },
+      "next_repot": {
+        "name": "Next repotting"
+      },
+      "last_watered": {
+        "name": "Last watered"
+      },
+      "last_repotted": {
+        "name": "Last repotted"
+      },
+      "status": {
+        "name": "Care status",
+        "state": {
+          "ok": "All good",
+          "water": "Water",
+          "environment": "Check location",
+          "fertilize": "Fertilize",
+          "repot": "Repot",
+          "rotate": "Rotate"
+        }
+      },
+      "plant_temperature": {
+        "name": "Temperature at the plant"
+      },
+      "plant_humidity": {
+        "name": "Humidity at the plant"
+      },
+      "light": {
+        "name": "Light at the plant"
+      },
+      "dli": {
+        "name": "Daily light integral (7 days)"
+      },
+      "data_quality": {
+        "name": "Data quality",
+        "state": {
+          "verified": "Verified",
+          "disputed": "Disputed",
+          "partial": "Partly defaults",
+          "no_species_data": "No species data"
+        }
+      },
+      "radiator_heat": {
+        "name": "Radiator heat"
+      },
+      "vpd": {
+        "name": "Vapour pressure deficit"
+      },
+      "drain_rate": {
+        "name": "Drying per day"
+      },
+      "learning_factor": {
+        "name": "Learning factor"
+      },
+      "plants_to_water": {
+        "name": "Plants to water"
+      },
+      "outdoor_light": {
+        "name": "Outdoor light"
+      },
+      "heating_demand": {
+        "name": "Heating demand"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Needs water"
+      },
+      "needs_fertilize": {
+        "name": "Needs fertilizer"
+      },
+      "needs_repot": {
+        "name": "Needs repotting"
+      },
+      "needs_rotate": {
+        "name": "Needs rotating"
+      },
+      "needs_environment": {
+        "name": "Location problem"
+      }
+    },
+    "button": {
+      "mark_watered": {
+        "name": "Watered"
+      },
+      "mark_fertilized": {
+        "name": "Fertilized"
+      },
+      "mark_repotted": {
+        "name": "Repotted (same pot)"
+      },
+      "mark_rotated": {
+        "name": "Rotated"
+      },
+      "snooze_water": {
+        "name": "Remind me later to water"
+      }
+    },
+    "select": {
+      "health": {
+        "name": "Health",
+        "state": {
+          "healthy": "Healthy",
+          "stressed": "Stressed",
+          "sick": "Sick",
+          "resting": "Resting"
+        }
+      },
+      "placement": {
+        "name": "Placement",
+        "state": {
+          "room": "In the room",
+          "near_window": "Near a window (1–2 m)",
+          "windowsill": "Windowsill",
+          "windowsill_radiator": "Windowsill above a radiator",
+          "outdoor_sheltered": "Outside, sheltered",
+          "outdoor_exposed": "Outside, in the rain"
+        }
+      }
+    },
+    "event": {
+      "care_task": {
+        "name": "Care task",
+        "state_attributes": {
+          "event_type": {
+            "name": "Task",
+            "state": {
+              "water": "Water",
+              "fertilize": "Fertilize",
+              "repot": "Repot",
+              "rotate": "Rotate",
+              "environment": "Location"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_plant": {
+      "message": "The device {device_id} is not a PlantBrain plant."
+    },
+    "https_only": {
+      "message": "Species files are only downloaded over https."
+    },
+    "import_failed": {
+      "message": "Could not download the species file: {error}"
+    },
+    "invalid_species": {
+      "message": "The species file is invalid: {error}"
+    }
+  },
+  "issues": {
+    "missing_entity": {
+      "title": "Sensor of {plant} is missing",
+      "description": "The entity {entity} that {plant} uses no longer exists. Open PlantBrain, select the plant, choose **Change plant**, then **Spot in the room**, and pick another entity or clear the field."
+    },
+    "missing_global_entity": {
+      "title": "PlantBrain: weather or outdoor entity is missing",
+      "description": "The entity {entity} chosen in the global settings no longer exists. Open PlantBrain, select **Configure**, and pick another entity or clear the field."
+    },
+    "missing_room_entity": {
+      "title": "PlantBrain: a sensor of {room} is missing",
+      "description": "The entity {entity} pinned for {room} no longer exists. Open PlantBrain, select the room, choose **Change room sensors**, and remove it."
+    },
+    "confirm_location": {
+      "title": "{plant} moved to {room}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "New spot of {plant}",
+            "description": "{plant} is now in **{room}**. Soil moisture, learning factor and care dates are kept; the light history starts again. Where in the room does it stand?",
+            "data": {
+              "placement": "Placement",
+              "window_direction": "Window direction",
+              "light_factor": "Light factor",
+              "keep_plant_sensors": "Keep the sensors at the plant"
+            },
+            "data_description": {
+              "placement": "Where in the room the plant stands. Above a radiator the air is warmer and much drier; at the window pane it is colder on winter nights.",
+              "window_direction": "Direction the window faces. Drives the sun through the window, the rotate reminder and the heat warning.",
+              "light_factor": "Correction for shade, like a curtain or a tree in front of the window: 1 = as calculated. Leave empty for the typical value of the placement.",
+              "keep_plant_sensors": "On: sensors chosen for the plant itself move with it. Off: the climate of {room} is used."
+            }
+          }
+        },
+        "abort": {
+          "plant_removed": "This plant no longer exists."
+        }
+      }
+    }
+  },
+  "services": {
+    "watered": {
+      "name": "Watered",
+      "description": "Log watering. The soil feedback trains the model.",
+      "fields": {
+        "device_id": {
+          "name": "Plant",
+          "description": "The plant device."
+        },
+        "soil_state": {
+          "name": "Soil was",
+          "description": "State of the soil before watering."
+        }
+      }
+    },
+    "mark_fertilized": {
+      "name": "Fertilized",
+      "description": "Log fertilizing.",
+      "fields": {
+        "device_id": {
+          "name": "Plant",
+          "description": "The plant device."
+        }
+      }
+    },
+    "mark_repotted": {
+      "name": "Repotted",
+      "description": "Log repotting, optionally with the new pot. Starts the fertilizer pause and a faster re-learning of the watering model.",
+      "fields": {
+        "device_id": {
+          "name": "Plant",
+          "description": "The plant device."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Day of repotting. Default: today."
+        },
+        "pot_diameter_cm": {
+          "name": "New pot diameter",
+          "description": "Leave empty if the pot size did not change."
+        },
+        "pot_material": {
+          "name": "New pot material",
+          "description": "Leave empty if the material did not change."
+        },
+        "watered": {
+          "name": "Watered",
+          "description": "Whether the plant was watered after repotting."
+        }
+      }
+    },
+    "mark_rotated": {
+      "name": "Rotated",
+      "description": "Log rotating.",
+      "fields": {
+        "device_id": {
+          "name": "Plant",
+          "description": "The plant device."
+        }
+      }
+    },
+    "snooze": {
+      "name": "Remind later",
+      "description": "Hide a task for a while.",
+      "fields": {
+        "device_id": {
+          "name": "Plant",
+          "description": "The plant device."
+        },
+        "task": {
+          "name": "Task",
+          "description": "Which task to hide."
+        },
+        "hours": {
+          "name": "Hours",
+          "description": "Duration. Empty: default of the task."
+        }
+      }
+    },
+    "set_health": {
+      "name": "Set health",
+      "description": "Set the health state.",
+      "fields": {
+        "device_id": {
+          "name": "Plant",
+          "description": "The plant device."
+        },
+        "health": {
+          "name": "Health",
+          "description": "New state."
+        }
+      }
+    },
+    "reload_knowledge": {
+      "name": "Reload knowledge base",
+      "description": "Re-read the species files and reload all plants.",
+      "fields": {}
+    },
+    "import_species": {
+      "name": "Import species file",
+      "description": "Download a species file over https, check it and store it.",
+      "fields": {
+        "url": {
+          "name": "URL",
+          "description": "https address of the species file (JSON)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "dracaena_trifasciata",
+  "botanical_name": "Dracaena trifasciata",
+  "rank": "species",
+  "synonyms": [
+    "Sansevieria trifasciata"
+  ],
+  "common_names": {
+    "de": "Bogenhanf",
+    "en": "Snake plant"
+  },
+  "reviewed": "2026-12-28",
+  "approved_by": "",
+  "care": {
+    "watering_group": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": "succulent"
+        },
+        {
+          "source": 2,
+          "value": "succulent",
+          "quote_short": "In spring to autumn allow the soil to dry between waterings."
+        },
+        {
+          "source": 3,
+          "value": "succulent"
+        },
+        {
+          "source": 4,
+          "value": "succulent",
+          "quote_short": "allow the soil to dry completely between watering"
+        }
+      ]
+    },
+    "growth_months": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "quote_short": "once a month through the growing season (April to September)"
+        }
+      ]
+    },
+    "fertilize_interval_days": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 30
+        },
+        {
+          "source": 3,
+          "value": 30
+        }
+      ]
+    },
+    "repot_interval_years": {
+      "evidence": [
+        {
+          "source": 3,
+          "value": 5,
+          "quote_short": "repotted with fresh potting media every 5 years or so"
+        }
+      ]
+    },
+    "temp_min_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 15
+        },
+        {
+          "source": 2,
+          "value": 10
+        }
+      ]
+    },
+    "temp_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 24
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": 1,
+      "tier": 1,
+      "title": "How to grow sansevierias / RHS Growing Guide",
+      "url": "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": 2,
+      "tier": 1,
+      "title": "Dracaena trifasciata - North Carolina Extension Gardener Plant Toolbox (NC State Extension)",
+      "url": "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": 3,
+      "tier": 1,
+      "title": "Snake Plants as Houseplants - Penn State Extension",
+      "url": "https://extension.psu.edu/sansevieria-a-forgiving-low-maintenance-houseplant",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": 4,
+      "tier": 1,
+      "title": "Mother-in-Law Tongue | Houseplants | Illinois Extension",
+      "url": "https://extension.illinois.edu/houseplants/mother-law-tongue",
+      "retrieved": "2026-12-28"
+    }
+  ]
+}

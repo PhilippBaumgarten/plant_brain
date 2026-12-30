@@ -1,0 +1,824 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PlantBrain einrichten",
+        "description": "Verwendetes Wetter: **{weather}**. Auf seinem Gerät gefunden: {found}. PlantBrain nutzt Wetter, Sonnenstand und Außensensoren für alle Pflanzen: Licht durch jedes Fenster, kalte Fensterscheiben, Heizperiode und Hitzewarnungen.",
+        "data": {
+          "weather_entity": "Wetter",
+          "sun_entity": "Sonne"
+        },
+        "data_description": {
+          "weather_entity": "Vorhersage für Hitze- und Frostwarnungen. Ist der Deutsche Wetterdienst (DWD) installiert, wird er zuerst gewählt.",
+          "sun_entity": "Sonnenstand für das Licht an jedem Fenster. Leer lassen, um ihn aus dem Standort des Zuhauses zu berechnen."
+        },
+        "sections": {
+          "outdoor_sensors": {
+            "name": "Außensensoren",
+            "description": "Optional. Bessere Werte als die Wetter-Entität, etwa ein eigener Außensensor oder die stündlichen DWD-Sensoren.",
+            "data": {
+              "outdoor_temperature_sensor": "Außentemperatur",
+              "outdoor_humidity_sensor": "Luftfeuchte außen",
+              "irradiance_sensor": "Sonneneinstrahlung",
+              "cloud_coverage_sensor": "Bewölkung",
+              "precipitation_sensor": "Niederschlag"
+            },
+            "data_description": {
+              "outdoor_temperature_sensor": "Leer lassen, um die Wetter-Entität oder einen Temperatursensor ihres Geräts zu nutzen.",
+              "outdoor_humidity_sensor": "Leer lassen, um die Wetter-Entität zu nutzen.",
+              "irradiance_sensor": "Globalstrahlung in W/m², etwa der DWD-Sensor Sonneneinstrahlung. Leer lassen: Sensor des Wettergeräts, sonst Sonnenstand und Bewölkung.",
+              "cloud_coverage_sensor": "Bewölkung in %. Leer lassen: Wettergerät oder Vorhersage.",
+              "precipitation_sensor": "Nur für Pflanzen draußen im Regen."
+            }
+          },
+          "room_detection": {
+            "name": "Raumsensoren",
+            "description": "Welche Geräte das Klima eines Raums angeben dürfen. Tür- und Fensterkontakte messen den kalten Rahmen und werden nie für die Temperatur genutzt; ihr Offen-Zustand dient der Zugluftwarnung.",
+            "data": {
+              "source_classes": "Diese Geräte nutzen"
+            },
+            "data_description": {
+              "source_classes": "Gilt für Räume ohne festgelegte Sensoren. Sensoren eines Raums legst du mit Raumsensoren festlegen fest."
+            }
+          },
+          "physics": {
+            "name": "Physik",
+            "description": "Startwerte. Nur ändern, wenn dein Zuhause abweicht.",
+            "data": {
+              "window_transmission": "Licht durch das Glas",
+              "heating_limit": "Heizgrenztemperatur",
+              "radiator_offset": "Warme Luft über der Heizung"
+            },
+            "data_description": {
+              "window_transmission": "Anteil des Tageslichts, der durch das Fenster kommt. Zweifachverglasung etwa 70 %, Dreifachverglasung etwa 55 %.",
+              "heating_limit": "Tagesmittel der Außentemperatur, unter dem geheizt wird. Gilt, wo kein Thermostat bekannt ist.",
+              "radiator_offset": "Zusätzliche Wärme an einer Pflanze auf der Fensterbank über einer voll laufenden Heizung."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "Eine gewählte Entität existiert nicht."
+    },
+    "abort": {
+      "single_instance_allowed": "PlantBrain ist bereits eingerichtet. Füge Pflanzen auf seiner Seite hinzu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Globale Einstellungen",
+        "description": "Verwendetes Wetter: **{weather}**. Auf seinem Gerät gefunden: {found}. PlantBrain nutzt Wetter, Sonnenstand und Außensensoren für alle Pflanzen: Licht durch jedes Fenster, kalte Fensterscheiben, Heizperiode und Hitzewarnungen.",
+        "data": {
+          "weather_entity": "Wetter",
+          "sun_entity": "Sonne"
+        },
+        "data_description": {
+          "weather_entity": "Vorhersage für Hitze- und Frostwarnungen. Ist der Deutsche Wetterdienst (DWD) installiert, wird er zuerst gewählt.",
+          "sun_entity": "Sonnenstand für das Licht an jedem Fenster. Leer lassen, um ihn aus dem Standort des Zuhauses zu berechnen."
+        },
+        "sections": {
+          "outdoor_sensors": {
+            "name": "Außensensoren",
+            "description": "Optional. Bessere Werte als die Wetter-Entität, etwa ein eigener Außensensor oder die stündlichen DWD-Sensoren.",
+            "data": {
+              "outdoor_temperature_sensor": "Außentemperatur",
+              "outdoor_humidity_sensor": "Luftfeuchte außen",
+              "irradiance_sensor": "Sonneneinstrahlung",
+              "cloud_coverage_sensor": "Bewölkung",
+              "precipitation_sensor": "Niederschlag"
+            },
+            "data_description": {
+              "outdoor_temperature_sensor": "Leer lassen, um die Wetter-Entität oder einen Temperatursensor ihres Geräts zu nutzen.",
+              "outdoor_humidity_sensor": "Leer lassen, um die Wetter-Entität zu nutzen.",
+              "irradiance_sensor": "Globalstrahlung in W/m², etwa der DWD-Sensor Sonneneinstrahlung. Leer lassen: Sensor des Wettergeräts, sonst Sonnenstand und Bewölkung.",
+              "cloud_coverage_sensor": "Bewölkung in %. Leer lassen: Wettergerät oder Vorhersage.",
+              "precipitation_sensor": "Nur für Pflanzen draußen im Regen."
+            }
+          },
+          "room_detection": {
+            "name": "Raumsensoren",
+            "description": "Welche Geräte das Klima eines Raums angeben dürfen. Tür- und Fensterkontakte messen den kalten Rahmen und werden nie für die Temperatur genutzt; ihr Offen-Zustand dient der Zugluftwarnung.",
+            "data": {
+              "source_classes": "Diese Geräte nutzen"
+            },
+            "data_description": {
+              "source_classes": "Gilt für Räume ohne festgelegte Sensoren. Sensoren eines Raums legst du mit Raumsensoren festlegen fest."
+            }
+          },
+          "physics": {
+            "name": "Physik",
+            "description": "Startwerte. Nur ändern, wenn dein Zuhause abweicht.",
+            "data": {
+              "window_transmission": "Licht durch das Glas",
+              "heating_limit": "Heizgrenztemperatur",
+              "radiator_offset": "Warme Luft über der Heizung"
+            },
+            "data_description": {
+              "window_transmission": "Anteil des Tageslichts, der durch das Fenster kommt. Zweifachverglasung etwa 70 %, Dreifachverglasung etwa 55 %.",
+              "heating_limit": "Tagesmittel der Außentemperatur, unter dem geheizt wird. Gilt, wo kein Thermostat bekannt ist.",
+              "radiator_offset": "Zusätzliche Wärme an einer Pflanze auf der Fensterbank über einer voll laufenden Heizung."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "Eine gewählte Entität existiert nicht."
+    }
+  },
+  "config_subentries": {
+    "plant": {
+      "entry_type": "Pflanze",
+      "initiate_flow": {
+        "user": "Pflanze hinzufügen",
+        "reconfigure": "Pflanze ändern"
+      },
+      "step": {
+        "user": {
+          "title": "Pflanze bestimmen",
+          "description": "Gib den botanischen Namen so genau an, wie du ihn kennst. PlantBrain prüft ihn im GBIF-Pflanzennamen-Verzeichnis und findet damit die Pflegedaten. Der Anzeigename ist der Name in Home Assistant; du kannst ihn jederzeit ändern.",
+          "data": {
+            "botanical_name": "Botanischer Name",
+            "display_name": "Anzeigename"
+          },
+          "data_description": {
+            "botanical_name": "Gattung und Art, etwa Barkeria skinneri. Sorten in einfachen Anführungszeichen: Monstera deliciosa 'Thai Constellation'. Art unbekannt: Phalaenopsis hybrid.",
+            "display_name": "So heißt die Pflanze in Home Assistant, etwa Orchidee. Leer lassen: deutscher Name aus den Pflegedaten oder der botanische Name."
+          }
+        },
+        "name_synonym": {
+          "title": "Neuerer Name vorhanden",
+          "description": "**{entered}** ist ein älterer Name (Synonym). Der gültige Name ist **{suggestion}** (Familie {family}). Pflegedaten werden unter beiden Namen gefunden.",
+          "menu_options": {
+            "use_suggestion": "Gültigen Namen verwenden",
+            "keep_name": "Meinen Namen behalten",
+            "edit_name": "Namen bearbeiten"
+          }
+        },
+        "name_corrected": {
+          "title": "Schreibweise prüfen",
+          "description": "Das Pflanzennamen-Verzeichnis hat für **{entered}** den Namen **{suggestion}** (Familie {family}) gefunden.",
+          "menu_options": {
+            "use_suggestion": "Vorgeschlagenen Namen verwenden",
+            "keep_name": "Meinen Namen behalten",
+            "edit_name": "Namen bearbeiten"
+          }
+        },
+        "name_unknown": {
+          "title": "Name nicht gefunden",
+          "description": "**{entered}** wurde im GBIF-Pflanzennamen-Verzeichnis nicht als Pflanze gefunden. Prüfe die Schreibweise oder behalte den Namen, wenn du sicher bist, etwa bei einer neuen Hybride.",
+          "menu_options": {
+            "keep_name": "Meinen Namen behalten",
+            "edit_name": "Namen bearbeiten"
+          }
+        },
+        "location": {
+          "title": "Standort",
+          "description": "Der Raum ist der Bereich des Pflanzengeräts. PlantBrain nutzt das Klima dieses Raums automatisch. Um die Pflanze später umzustellen, änderst du den Bereich ihres Geräts.",
+          "data": {
+            "area": "Raum",
+            "placement": "Standort im Raum",
+            "window_direction": "Fensterrichtung",
+            "light_factor": "Lichtfaktor"
+          },
+          "data_description": {
+            "area": "Wird dem Pflanzengerät beim Anlegen zugewiesen.",
+            "placement": "Wo im Raum die Pflanze steht. Über der Heizung ist die Luft wärmer und viel trockener; an der Scheibe ist es in Winternächten kälter.",
+            "window_direction": "Himmelsrichtung, in die das Fenster zeigt. Bestimmt die Sonne durchs Fenster, die Dreh-Erinnerung und die Hitzewarnung.",
+            "light_factor": "Korrektur für Schatten, etwa Gardine oder Baum vor dem Fenster: 1 = wie berechnet. Leer lassen für den typischen Wert des Standorts."
+          },
+          "sections": {
+            "plant_sensors": {
+              "name": "Sensoren an der Pflanze",
+              "description": "Nur für einen Sensor direkt an der Pflanze. Sonst werden die Sensoren des Raums genutzt.",
+              "data": {
+                "temperature_sensor": "Temperatur an der Pflanze",
+                "humidity_sensor": "Luftfeuchte an der Pflanze",
+                "illuminance_sensor": "Licht an der Pflanze"
+              },
+              "data_description": {
+                "temperature_sensor": "Ersetzt Raumtemperatur und Heizungs-Schätzung.",
+                "humidity_sensor": "Ersetzt Raumluftfeuchte und Heizungs-Schätzung.",
+                "illuminance_sensor": "Ersetzt das Fensterlicht-Modell."
+              }
+            },
+            "light_extras": {
+              "name": "Rollo und Pflanzenlampe",
+              "description": "Optional.",
+              "data": {
+                "cover_entity": "Rollo oder Jalousie",
+                "grow_light": "Pflanzenlampe",
+                "grow_light_ppfd": "Stärke der Pflanzenlampe"
+              },
+              "data_description": {
+                "cover_entity": "Ein geschlossenes Rollo verringert das Fensterlicht.",
+                "grow_light": "Gibt Licht dazu, solange sie an ist.",
+                "grow_light_ppfd": "Licht an der Pflanze bei eingeschalteter Lampe (PPFD), laut Datenblatt."
+              }
+            }
+          }
+        },
+        "pot": {
+          "title": "Topf und Pflegeverlauf",
+          "description": "Kleine Töpfe und Terrakotta trocknen schneller aus. Die Daten sind optional.",
+          "data": {
+            "pot_diameter_cm": "Topfdurchmesser",
+            "pot_material": "Topfmaterial",
+            "last_watered": "Zuletzt gegossen",
+            "last_fertilized": "Zuletzt gedüngt",
+            "last_repotted": "Zuletzt umgetopft"
+          },
+          "data_description": {
+            "pot_diameter_cm": "Innendurchmesser oben am Topf.",
+            "pot_material": "Terrakotta verliert mehr Wasser als Kunststoff.",
+            "last_watered": "Leer lassen, wenn heute gegossen.",
+            "last_fertilized": "Leer lassen, wenn unbekannt: Die Zählung beginnt heute.",
+            "last_repotted": "Leer lassen, wenn unbekannt: PlantBrain fragt im nächsten Umtopf-Zeitraum nach."
+          },
+          "sections": {
+            "advanced": {
+              "name": "Erweitert",
+              "description": "Meist nicht nötig.",
+              "data": {
+                "watering_group": "Gießgruppe",
+                "strict_verification": "Nur geprüfte Werte",
+                "species": "Artdatei"
+              },
+              "data_description": {
+                "watering_group": "Nur genutzt, wenn die Artdatei keine geprüfte Gießgruppe hat.",
+                "strict_verification": "An: nur Werte, bei denen mindestens 2 unabhängige Quellen übereinstimmen, davon eine Fachquelle. Aus: bei Widerspruch gilt der vorsichtigere Quellenwert, markiert als strittig.",
+                "species": "Wird automatisch über den botanischen Namen gefunden. Nur wählen, um das zu übersteuern."
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "Pflanze ändern",
+          "description": "**{plant}** ({botanical})",
+          "menu_options": {
+            "identity": "Name und Art",
+            "spot": "Standort im Raum",
+            "repot": "Umtopfen",
+            "care": "Pflege-Einstellungen und Topf"
+          }
+        },
+        "identity": {
+          "title": "Name und Art",
+          "description": "Ein neuer Anzeigename behält alle Entitäts-IDs, Automationen laufen also weiter. Den botanischen Namen nur ändern, um eine falsche Bestimmung zu korrigieren.",
+          "data": {
+            "botanical_name": "Botanischer Name",
+            "display_name": "Anzeigename"
+          },
+          "data_description": {
+            "botanical_name": "Gattung und Art, etwa Barkeria skinneri. Sorten in einfachen Anführungszeichen: Monstera deliciosa 'Thai Constellation'. Art unbekannt: Phalaenopsis hybrid.",
+            "display_name": "So heißt die Pflanze in Home Assistant, etwa Orchidee."
+          }
+        },
+        "spot": {
+          "title": "Standort im Raum",
+          "description": "Aktueller Raum: **{room}**. Um die Pflanze in einen anderen Raum zu stellen, änderst du den Bereich ihres Geräts: Dann gilt automatisch das Klima des neuen Raums. Hier legst du fest, wo im Raum sie steht.",
+          "data": {
+            "placement": "Standort im Raum",
+            "window_direction": "Fensterrichtung",
+            "light_factor": "Lichtfaktor"
+          },
+          "data_description": {
+            "placement": "Wo im Raum die Pflanze steht. Über der Heizung ist die Luft wärmer und viel trockener; an der Scheibe ist es in Winternächten kälter.",
+            "window_direction": "Himmelsrichtung, in die das Fenster zeigt. Bestimmt die Sonne durchs Fenster, die Dreh-Erinnerung und die Hitzewarnung.",
+            "light_factor": "Korrektur für Schatten, etwa Gardine oder Baum vor dem Fenster: 1 = wie berechnet. Leer lassen für den typischen Wert des Standorts."
+          },
+          "sections": {
+            "plant_sensors": {
+              "name": "Sensoren an der Pflanze",
+              "description": "Nur für einen Sensor direkt an der Pflanze. Sonst werden die Sensoren des Raums genutzt.",
+              "data": {
+                "temperature_sensor": "Temperatur an der Pflanze",
+                "humidity_sensor": "Luftfeuchte an der Pflanze",
+                "illuminance_sensor": "Licht an der Pflanze"
+              },
+              "data_description": {
+                "temperature_sensor": "Ersetzt Raumtemperatur und Heizungs-Schätzung.",
+                "humidity_sensor": "Ersetzt Raumluftfeuchte und Heizungs-Schätzung.",
+                "illuminance_sensor": "Ersetzt das Fensterlicht-Modell."
+              }
+            },
+            "light_extras": {
+              "name": "Rollo und Pflanzenlampe",
+              "description": "Optional.",
+              "data": {
+                "cover_entity": "Rollo oder Jalousie",
+                "grow_light": "Pflanzenlampe",
+                "grow_light_ppfd": "Stärke der Pflanzenlampe"
+              },
+              "data_description": {
+                "cover_entity": "Ein geschlossenes Rollo verringert das Fensterlicht.",
+                "grow_light": "Gibt Licht dazu, solange sie an ist.",
+                "grow_light_ppfd": "Licht an der Pflanze bei eingeschalteter Lampe (PPFD), laut Datenblatt."
+              }
+            }
+          }
+        },
+        "repot": {
+          "title": "Umtopfen",
+          "description": "Aktueller Topf: {pot}. Düngepause und nächstes Umtopfen zählen ab diesem Datum. Das Gießmodell wird teilweise zurückgesetzt und lernt aus deiner nächsten Rückmeldung schneller. Der Standort bleibt gleich.",
+          "data": {
+            "date": "Umgetopft am",
+            "pot_diameter_cm": "Neuer Topfdurchmesser",
+            "pot_material": "Neues Topfmaterial",
+            "watered": "Nach dem Umtopfen gegossen"
+          },
+          "data_description": {
+            "date": "Heute oder der Tag des Umtopfens.",
+            "pot_diameter_cm": "Wert behalten, wenn nur die Erde erneuert wurde.",
+            "pot_material": "Material des neuen Topfs.",
+            "watered": "An: Die Erde gilt als frisch gegossen. Aus: Das frische Substrat gilt als halb feucht."
+          }
+        },
+        "care": {
+          "title": "Pflege-Einstellungen und Topf",
+          "description": "Hier korrigierst du einen falsch eingegebenen Topf. Für einen neuen Topf nimm Umtopfen.",
+          "data": {
+            "watering_group": "Gießgruppe",
+            "strict_verification": "Nur geprüfte Werte",
+            "species": "Artdatei",
+            "pot_diameter_cm": "Topfdurchmesser",
+            "pot_material": "Topfmaterial"
+          },
+          "data_description": {
+            "watering_group": "Nur genutzt, wenn die Artdatei keine geprüfte Gießgruppe hat.",
+            "strict_verification": "An: nur Werte, bei denen mindestens 2 unabhängige Quellen übereinstimmen, davon eine Fachquelle. Aus: bei Widerspruch gilt der vorsichtigere Quellenwert, markiert als strittig.",
+            "species": "Wird automatisch über den botanischen Namen gefunden. Nur wählen, um das zu übersteuern.",
+            "pot_diameter_cm": "Innendurchmesser oben am Topf.",
+            "pot_material": "Terrakotta verliert mehr Wasser als Kunststoff."
+          }
+        }
+      },
+      "error": {
+        "entity_not_found": "Eine gewählte Entität existiert nicht.",
+        "name_format": "Das ist kein botanischer Name. Gib Gattung und Art an, etwa Barkeria skinneri.",
+        "name_genus_only": "Ergänze die Art, etwa Phalaenopsis amabilis. Ist sie unbekannt, nimm Phalaenopsis hybrid oder die Sorte in einfachen Anführungszeichen.",
+        "name_unspecific": "Gib die Art statt sp. an. Ist sie unbekannt, nimm Gattung und hybrid, etwa Phalaenopsis hybrid.",
+        "name_cultivar_quotes": "Schreibe die Art klein (Barkeria skinneri) und Sorten in einfache Anführungszeichen (Monstera deliciosa 'Thai Constellation').",
+        "name_exists": "Eine andere Pflanze hat bereits diesen Namen."
+      },
+      "abort": {
+        "reconfigure_successful": "Die Pflanze wurde geändert.",
+        "repotted": "Umtopfen gespeichert. Topf: {pot}.",
+        "not_loaded": "PlantBrain ist nicht geladen. Versuche es erneut, wenn Home Assistant gestartet ist."
+      }
+    },
+    "room": {
+      "entry_type": "Raum",
+      "initiate_flow": {
+        "user": "Raumsensoren festlegen",
+        "reconfigure": "Raumsensoren ändern"
+      },
+      "step": {
+        "user": {
+          "title": "Raumsensoren festlegen",
+          "description": "Nur nötig, wenn die automatische Erkennung die falschen Sensoren wählt. Festgelegte Sensoren gelten für alle Pflanzen in diesem Raum.",
+          "data": {
+            "area": "Raum"
+          },
+          "data_description": {
+            "area": "Der Bereich des Raums."
+          }
+        },
+        "sources": {
+          "title": "Sensoren von {room}",
+          "description": "Vorausgefüllt mit dem, was die automatische Erkennung gefunden hat. Geräte in diesem Raum: {devices}.",
+          "data": {
+            "temperature_sources": "Temperatur",
+            "humidity_sources": "Luftfeuchte",
+            "illuminance_sources": "Licht",
+            "window_contacts": "Fensterkontakte",
+            "heating_sources": "Heizung"
+          },
+          "data_description": {
+            "temperature_sources": "Multisensoren und Thermostate wie Tado. Mehrere Quellen werden gemittelt; ein Thermostat zählt halb, weil es an der Heizung sitzt.",
+            "humidity_sources": "Multisensoren und Thermostate.",
+            "illuminance_sources": "Für Pflanzen, die nicht am Fenster stehen.",
+            "window_contacts": "Nur der Offen-Zustand (Zugluftwarnung). Ihre Temperatur wird nie genutzt.",
+            "heating_sources": "Heizkörperthermostate (heizt oder ruht) oder ihre Heizleistung in %. Für Pflanzen über einer Heizung."
+          }
+        },
+        "reconfigure": {
+          "title": "Sensoren von {room}",
+          "description": "Geräte in diesem Raum: {devices}.",
+          "data": {
+            "temperature_sources": "Temperatur",
+            "humidity_sources": "Luftfeuchte",
+            "illuminance_sources": "Licht",
+            "window_contacts": "Fensterkontakte",
+            "heating_sources": "Heizung"
+          },
+          "data_description": {
+            "temperature_sources": "Multisensoren und Thermostate wie Tado. Mehrere Quellen werden gemittelt; ein Thermostat zählt halb, weil es an der Heizung sitzt.",
+            "humidity_sources": "Multisensoren und Thermostate.",
+            "illuminance_sources": "Für Pflanzen, die nicht am Fenster stehen.",
+            "window_contacts": "Nur der Offen-Zustand (Zugluftwarnung). Ihre Temperatur wird nie genutzt.",
+            "heating_sources": "Heizkörperthermostate (heizt oder ruht) oder ihre Heizleistung in %. Für Pflanzen über einer Heizung."
+          }
+        }
+      },
+      "error": {
+        "entity_not_found": "Eine gewählte Entität existiert nicht.",
+        "room_exists": "Für diesen Raum sind bereits Sensoren festgelegt. Ändere sie stattdessen."
+      },
+      "abort": {
+        "reconfigure_successful": "Die Raumsensoren wurden geändert."
+      }
+    }
+  },
+  "selector": {
+    "watering_group": {
+      "options": {
+        "moist": "Gleichmäßig feucht",
+        "topdry": "Oberfläche antrocknen lassen",
+        "mostlydry": "Weitgehend abtrocknen lassen",
+        "succulent": "Sukkulente oder Kaktus",
+        "orchid_bark": "Orchidee in Rinde (tauchen)"
+      }
+    },
+    "pot_material": {
+      "options": {
+        "plastic": "Kunststoff",
+        "glazed_ceramic": "Glasierte Keramik",
+        "terracotta": "Terrakotta",
+        "glass": "Glas",
+        "self_watering": "Selbstbewässerung"
+      }
+    },
+    "window_direction": {
+      "options": {
+        "none": "Kein Fenster",
+        "north": "Nord",
+        "northeast": "Nordost",
+        "east": "Ost",
+        "southeast": "Südost",
+        "south": "Süd",
+        "southwest": "Südwest",
+        "west": "West",
+        "northwest": "Nordwest"
+      }
+    },
+    "placement": {
+      "options": {
+        "room": "Im Raum",
+        "near_window": "In Fensternähe (1–2 m)",
+        "windowsill": "Fensterbank",
+        "windowsill_radiator": "Fensterbank über der Heizung",
+        "outdoor_sheltered": "Draußen, geschützt",
+        "outdoor_exposed": "Draußen, im Regen"
+      }
+    },
+    "source_classes": {
+      "options": {
+        "multisensor": "Multisensoren (Bewegung mit Temperatur, Feuchte, Licht)",
+        "thermostat": "Thermostate und Heizkörperventile (wie Tado)",
+        "climate_sensor": "Klimasensoren (Temperatur, Feuchte, Luftqualität)",
+        "contact": "Tür- und Fensterkontakte (nicht empfohlen)",
+        "actuator": "Steckdosen, Schalter und Lampen (nicht empfohlen)",
+        "other": "Andere Geräte"
+      }
+    },
+    "soil_state": {
+      "options": {
+        "wet": "Noch nass, nicht gegossen",
+        "moist": "Feucht, trotzdem gegossen",
+        "dry": "Trocken, gegossen",
+        "bone_dry": "Knochentrocken, gegossen"
+      }
+    },
+    "health": {
+      "options": {
+        "healthy": "Gesund",
+        "stressed": "Gestresst",
+        "sick": "Krank",
+        "resting": "Ruhephase"
+      }
+    },
+    "task": {
+      "options": {
+        "water": "Gießen",
+        "fertilize": "Düngen",
+        "repot": "Umtopfen",
+        "rotate": "Drehen",
+        "environment": "Standort"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "moisture": {
+        "name": "Geschätzte Bodenfeuchte"
+      },
+      "next_watering": {
+        "name": "Nächstes Gießen"
+      },
+      "next_fertilizing": {
+        "name": "Nächstes Düngen"
+      },
+      "next_repot": {
+        "name": "Nächstes Umtopfen"
+      },
+      "last_watered": {
+        "name": "Zuletzt gegossen"
+      },
+      "last_repotted": {
+        "name": "Zuletzt umgetopft"
+      },
+      "status": {
+        "name": "Pflegestatus",
+        "state": {
+          "ok": "Alles gut",
+          "water": "Gießen",
+          "environment": "Standort prüfen",
+          "fertilize": "Düngen",
+          "repot": "Umtopfen",
+          "rotate": "Drehen"
+        }
+      },
+      "plant_temperature": {
+        "name": "Temperatur an der Pflanze"
+      },
+      "plant_humidity": {
+        "name": "Luftfeuchte an der Pflanze"
+      },
+      "light": {
+        "name": "Licht an der Pflanze"
+      },
+      "dli": {
+        "name": "Tageslichtsumme (7 Tage)"
+      },
+      "data_quality": {
+        "name": "Datenqualität",
+        "state": {
+          "verified": "Geprüft",
+          "disputed": "Strittig",
+          "partial": "Teilweise Standardwerte",
+          "no_species_data": "Keine Artdaten"
+        }
+      },
+      "radiator_heat": {
+        "name": "Heizungswärme"
+      },
+      "vpd": {
+        "name": "Dampfdruckdefizit"
+      },
+      "drain_rate": {
+        "name": "Austrocknung pro Tag"
+      },
+      "learning_factor": {
+        "name": "Lernfaktor"
+      },
+      "plants_to_water": {
+        "name": "Zu gießende Pflanzen"
+      },
+      "outdoor_light": {
+        "name": "Licht draußen"
+      },
+      "heating_demand": {
+        "name": "Heizbedarf"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "name": "Braucht Wasser"
+      },
+      "needs_fertilize": {
+        "name": "Braucht Dünger"
+      },
+      "needs_repot": {
+        "name": "Muss umgetopft werden"
+      },
+      "needs_rotate": {
+        "name": "Muss gedreht werden"
+      },
+      "needs_environment": {
+        "name": "Standortproblem"
+      }
+    },
+    "button": {
+      "mark_watered": {
+        "name": "Gegossen"
+      },
+      "mark_fertilized": {
+        "name": "Gedüngt"
+      },
+      "mark_repotted": {
+        "name": "Umgetopft (gleicher Topf)"
+      },
+      "mark_rotated": {
+        "name": "Gedreht"
+      },
+      "snooze_water": {
+        "name": "Später ans Gießen erinnern"
+      }
+    },
+    "select": {
+      "health": {
+        "name": "Gesundheit",
+        "state": {
+          "healthy": "Gesund",
+          "stressed": "Gestresst",
+          "sick": "Krank",
+          "resting": "Ruhephase"
+        }
+      },
+      "placement": {
+        "name": "Standort im Raum",
+        "state": {
+          "room": "Im Raum",
+          "near_window": "In Fensternähe (1–2 m)",
+          "windowsill": "Fensterbank",
+          "windowsill_radiator": "Fensterbank über der Heizung",
+          "outdoor_sheltered": "Draußen, geschützt",
+          "outdoor_exposed": "Draußen, im Regen"
+        }
+      }
+    },
+    "event": {
+      "care_task": {
+        "name": "Pflegeaufgabe",
+        "state_attributes": {
+          "event_type": {
+            "name": "Aufgabe",
+            "state": {
+              "water": "Gießen",
+              "fertilize": "Düngen",
+              "repot": "Umtopfen",
+              "rotate": "Drehen",
+              "environment": "Standort"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_plant": {
+      "message": "Das Gerät {device_id} ist keine PlantBrain-Pflanze."
+    },
+    "https_only": {
+      "message": "Artdateien werden nur über https geladen."
+    },
+    "import_failed": {
+      "message": "Die Artdatei konnte nicht geladen werden: {error}"
+    },
+    "invalid_species": {
+      "message": "Die Artdatei ist ungültig: {error}"
+    }
+  },
+  "issues": {
+    "missing_entity": {
+      "title": "Sensor von {plant} fehlt",
+      "description": "Die Entität {entity}, die {plant} nutzt, existiert nicht mehr. Öffne PlantBrain, wähle die Pflanze, dann **Pflanze ändern** und **Standort im Raum**, und wähle eine andere Entität oder leere das Feld."
+    },
+    "missing_global_entity": {
+      "title": "PlantBrain: Wetter- oder Außen-Entität fehlt",
+      "description": "Die in den globalen Einstellungen gewählte Entität {entity} existiert nicht mehr. Öffne PlantBrain, wähle **Konfigurieren** und wähle eine andere Entität oder leere das Feld."
+    },
+    "missing_room_entity": {
+      "title": "PlantBrain: Ein Sensor von {room} fehlt",
+      "description": "Die für {room} festgelegte Entität {entity} existiert nicht mehr. Öffne PlantBrain, wähle den Raum, dann **Raumsensoren ändern**, und entferne sie."
+    },
+    "confirm_location": {
+      "title": "{plant} steht jetzt in {room}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Neuer Standort von {plant}",
+            "description": "{plant} steht jetzt in **{room}**. Bodenfeuchte, Lernfaktor und Pflegedaten bleiben erhalten; der Lichtverlauf beginnt neu. Wo im Raum steht sie?",
+            "data": {
+              "placement": "Standort im Raum",
+              "window_direction": "Fensterrichtung",
+              "light_factor": "Lichtfaktor",
+              "keep_plant_sensors": "Sensoren an der Pflanze behalten"
+            },
+            "data_description": {
+              "placement": "Wo im Raum die Pflanze steht. Über der Heizung ist die Luft wärmer und viel trockener; an der Scheibe ist es in Winternächten kälter.",
+              "window_direction": "Himmelsrichtung, in die das Fenster zeigt. Bestimmt die Sonne durchs Fenster, die Dreh-Erinnerung und die Hitzewarnung.",
+              "light_factor": "Korrektur für Schatten, etwa Gardine oder Baum vor dem Fenster: 1 = wie berechnet. Leer lassen für den typischen Wert des Standorts.",
+              "keep_plant_sensors": "An: Für die Pflanze selbst gewählte Sensoren ziehen mit um. Aus: Es gilt das Klima von {room}."
+            }
+          }
+        },
+        "abort": {
+          "plant_removed": "Diese Pflanze existiert nicht mehr."
+        }
+      }
+    }
+  },
+  "services": {
+    "watered": {
+      "name": "Gegossen",
+      "description": "Gießen speichern. Die Rückmeldung zur Erde trainiert das Modell.",
+      "fields": {
+        "device_id": {
+          "name": "Pflanze",
+          "description": "Das Gerät der Pflanze."
+        },
+        "soil_state": {
+          "name": "Erde war",
+          "description": "Zustand der Erde vor dem Gießen."
+        }
+      }
+    },
+    "mark_fertilized": {
+      "name": "Gedüngt",
+      "description": "Düngen speichern.",
+      "fields": {
+        "device_id": {
+          "name": "Pflanze",
+          "description": "Das Gerät der Pflanze."
+        }
+      }
+    },
+    "mark_repotted": {
+      "name": "Umgetopft",
+      "description": "Umtopfen speichern, optional mit dem neuen Topf. Startet die Düngepause und ein schnelleres Neulernen des Gießmodells.",
+      "fields": {
+        "device_id": {
+          "name": "Pflanze",
+          "description": "Das Gerät der Pflanze."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Tag des Umtopfens. Standard: heute."
+        },
+        "pot_diameter_cm": {
+          "name": "Neuer Topfdurchmesser",
+          "description": "Leer lassen, wenn die Topfgröße gleich blieb."
+        },
+        "pot_material": {
+          "name": "Neues Topfmaterial",
+          "description": "Leer lassen, wenn das Material gleich blieb."
+        },
+        "watered": {
+          "name": "Gegossen",
+          "description": "Ob die Pflanze nach dem Umtopfen gegossen wurde."
+        }
+      }
+    },
+    "mark_rotated": {
+      "name": "Gedreht",
+      "description": "Drehen speichern.",
+      "fields": {
+        "device_id": {
+          "name": "Pflanze",
+          "description": "Das Gerät der Pflanze."
+        }
+      }
+    },
+    "snooze": {
+      "name": "Später erinnern",
+      "description": "Eine Aufgabe eine Zeit lang ausblenden.",
+      "fields": {
+        "device_id": {
+          "name": "Pflanze",
+          "description": "Das Gerät der Pflanze."
+        },
+        "task": {
+          "name": "Aufgabe",
+          "description": "Welche Aufgabe ausgeblendet wird."
+        },
+        "hours": {
+          "name": "Stunden",
+          "description": "Dauer. Leer: Standard der Aufgabe."
+        }
+      }
+    },
+    "set_health": {
+      "name": "Gesundheit setzen",
+      "description": "Den Gesundheitszustand setzen.",
+      "fields": {
+        "device_id": {
+          "name": "Pflanze",
+          "description": "Das Gerät der Pflanze."
+        },
+        "health": {
+          "name": "Gesundheit",
+          "description": "Neuer Zustand."
+        }
+      }
+    },
+    "reload_knowledge": {
+      "name": "Wissensbasis neu laden",
+      "description": "Artdateien neu einlesen und alle Pflanzen neu laden.",
+      "fields": {}
+    },
+    "import_species": {
+      "name": "Artdatei importieren",
+      "description": "Eine Artdatei über https laden, prüfen und speichern.",
+      "fields": {
+        "url": {
+          "name": "URL",
+          "description": "https-Adresse der Artdatei (JSON)."
+        }
+      }
+    }
+  }
+}

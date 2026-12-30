@@ -1,0 +1,213 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "sections": {
+          "outdoor_sensors": "mdi:weather-partly-cloudy",
+          "room_detection": "mdi:home-search",
+          "physics": "mdi:tune"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "moisture": {
+        "default": "mdi:water-percent"
+      },
+      "next_watering": {
+        "default": "mdi:watering-can"
+      },
+      "next_fertilizing": {
+        "default": "mdi:flask"
+      },
+      "next_repot": {
+        "default": "mdi:pot-mix"
+      },
+      "last_watered": {
+        "default": "mdi:watering-can-outline"
+      },
+      "status": {
+        "default": "mdi:sprout",
+        "state": {
+          "water": "mdi:water-alert",
+          "environment": "mdi:home-alert",
+          "fertilize": "mdi:flask",
+          "repot": "mdi:pot-mix",
+          "rotate": "mdi:rotate-3d-variant"
+        }
+      },
+      "data_quality": {
+        "default": "mdi:check-decagram",
+        "state": {
+          "disputed": "mdi:alert-decagram",
+          "partial": "mdi:decagram-outline",
+          "no_species_data": "mdi:help-circle-outline"
+        }
+      },
+      "dli": {
+        "default": "mdi:white-balance-sunny"
+      },
+      "vpd": {
+        "default": "mdi:weather-windy"
+      },
+      "drain_rate": {
+        "default": "mdi:water-minus"
+      },
+      "learning_factor": {
+        "default": "mdi:school"
+      },
+      "last_repotted": {
+        "default": "mdi:pot-mix-outline"
+      },
+      "plant_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "plant_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "light": {
+        "default": "mdi:white-balance-sunny"
+      },
+      "radiator_heat": {
+        "default": "mdi:radiator"
+      },
+      "plants_to_water": {
+        "default": "mdi:watering-can"
+      },
+      "outdoor_light": {
+        "default": "mdi:weather-sunny"
+      },
+      "heating_demand": {
+        "default": "mdi:radiator"
+      }
+    },
+    "binary_sensor": {
+      "needs_water": {
+        "default": "mdi:water-check",
+        "state": {
+          "on": "mdi:water-alert"
+        }
+      },
+      "needs_fertilize": {
+        "default": "mdi:flask-outline",
+        "state": {
+          "on": "mdi:flask"
+        }
+      },
+      "needs_repot": {
+        "default": "mdi:pot-outline",
+        "state": {
+          "on": "mdi:pot-mix"
+        }
+      },
+      "needs_rotate": {
+        "default": "mdi:rotate-3d-variant"
+      },
+      "needs_environment": {
+        "default": "mdi:home-thermometer-outline",
+        "state": {
+          "on": "mdi:home-alert"
+        }
+      }
+    },
+    "button": {
+      "mark_watered": {
+        "default": "mdi:watering-can"
+      },
+      "mark_fertilized": {
+        "default": "mdi:flask"
+      },
+      "mark_repotted": {
+        "default": "mdi:pot-mix"
+      },
+      "mark_rotated": {
+        "default": "mdi:rotate-3d-variant"
+      },
+      "snooze_water": {
+        "default": "mdi:alarm-snooze"
+      }
+    },
+    "select": {
+      "health": {
+        "default": "mdi:heart-pulse"
+      },
+      "placement": {
+        "default": "mdi:floor-plan",
+        "state": {
+          "room": "mdi:sofa-outline",
+          "near_window": "mdi:window-closed-variant",
+          "windowsill": "mdi:window-open-variant",
+          "windowsill_radiator": "mdi:radiator",
+          "outdoor_sheltered": "mdi:balcony",
+          "outdoor_exposed": "mdi:weather-pouring"
+        }
+      }
+    },
+    "event": {
+      "care_task": {
+        "default": "mdi:sprout"
+      }
+    }
+  },
+  "services": {
+    "watered": {
+      "service": "mdi:watering-can"
+    },
+    "mark_fertilized": {
+      "service": "mdi:flask"
+    },
+    "mark_repotted": {
+      "service": "mdi:pot-mix"
+    },
+    "mark_rotated": {
+      "service": "mdi:rotate-3d-variant"
+    },
+    "snooze": {
+      "service": "mdi:alarm-snooze"
+    },
+    "set_health": {
+      "service": "mdi:heart-pulse"
+    },
+    "reload_knowledge": {
+      "service": "mdi:reload"
+    },
+    "import_species": {
+      "service": "mdi:download"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "sections": {
+          "outdoor_sensors": "mdi:weather-partly-cloudy",
+          "room_detection": "mdi:home-search",
+          "physics": "mdi:tune"
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "plant": {
+      "step": {
+        "location": {
+          "sections": {
+            "plant_sensors": "mdi:thermometer-lines",
+            "light_extras": "mdi:lightbulb-on-outline"
+          }
+        },
+        "spot": {
+          "sections": {
+            "plant_sensors": "mdi:thermometer-lines",
+            "light_extras": "mdi:lightbulb-on-outline"
+          }
+        },
+        "pot": {
+          "sections": {
+            "advanced": "mdi:tune"
+          }
+        }
+      }
+    }
+  }
+}

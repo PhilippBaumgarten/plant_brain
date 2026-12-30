@@ -1,0 +1,101 @@
+watered:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: plant_brain
+          model_id: plant
+    soil_state:
+      selector:
+        select:
+          options: [wet, moist, dry, bone_dry]
+          translation_key: soil_state
+mark_fertilized:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: plant_brain
+          model_id: plant
+mark_repotted:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: plant_brain
+          model_id: plant
+    date:
+      selector:
+        date:
+    pot_diameter_cm:
+      selector:
+        number:
+          min: 4
+          max: 120
+          step: 1
+          unit_of_measurement: cm
+          mode: box
+    pot_material:
+      selector:
+        select:
+          options: [plastic, glazed_ceramic, terracotta, glass, self_watering]
+          translation_key: pot_material
+    watered:
+      default: true
+      selector:
+        boolean:
+mark_rotated:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: plant_brain
+          model_id: plant
+snooze:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: plant_brain
+          model_id: plant
+    task:
+      required: true
+      selector:
+        select:
+          options: [water, fertilize, repot, rotate, environment]
+          translation_key: task
+    hours:
+      selector:
+        number:
+          min: 0.5
+          max: 1440
+          step: 0.5
+          unit_of_measurement: h
+set_health:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: plant_brain
+          model_id: plant
+    health:
+      required: true
+      selector:
+        select:
+          options: [healthy, stressed, sick, resting]
+          translation_key: health
+reload_knowledge:
+import_species:
+  fields:
+    url:
+      required: true
+      example: https://raw.githubusercontent.com/<user>/plant_brain_species/main/phalaenopsis.json
+      selector:
+        text:
+          type: url

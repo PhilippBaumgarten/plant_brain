@@ -1,0 +1,186 @@
+blueprint:
+  name: PlantBrain – care notifications
+  description: >
+    Daily watering round plus an instant notification as soon as a new care task is due
+    (event entity "Care task"). Buttons in the notification log the care; the soil feedback
+    trains the model of the plant. Notification texts in English or German.
+  domain: automation
+  author: PlantBrain
+  homeassistant:
+    min_version: "2026.11.0"
+  input:
+    care_events:
+      name: Care task entities
+      description: The "Care task" event entities of your plants.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: plant_brain
+              domain: event
+    notify_service:
+      name: Notification action
+      description: For example notify.mobile_app_my_phone
+      selector:
+        text: {}
+    language:
+      name: Notification language
+      default: en
+      selector:
+        select:
+          options:
+            - label: English
+              value: en
+            - label: Deutsch
+              value: de
+    digest_time:
+      name: Time of the watering round
+      default: "08:00:00"
+      selector:
+        time: {}
+    presence:
+      name: Home zone
+      description: The watering round is only sent when at least one person is in this zone.
+      default: zone.home
+      selector:
+        entity:
+          filter:
+            - domain: zone
+mode: queued
+max: 25
+triggers:
+  - trigger: time
+    at: !input digest_time
+    id: digest
+  - trigger: state
+    entity_id: !input care_events
+    id: task
+  - trigger: event
+    event_type: mobile_app_notification_action
+    id: action
+variables:
+  notify_service: !input notify_service
+  lang: !input language
+  txt: >
+    {{ {
+      'en': {'round': 'Watering round', 'plants': 'plant(s)', 'water': 'needs water',
+             'fertilize': 'needs fertilizer', 'repot': 'should be repotted',
+             'repot_unknown': ' (last repotting unknown, please check)', 'environment': 'check the location',
+             'dry': '💧 Watered (was dry)', 'bone_dry': '🏜️ Watered (bone dry)', 'wet': '🌊 Still wet',
+             'fertilized': '✅ Fertilized', 'repotted': '✅ Repotted', 'later': '⏰ Later',
+             'two_weeks': '⏰ In 2 weeks', 'not_today': '🔕 Not today',
+             'too_cold': 'too cold', 'too_hot': 'too hot', 'air_too_dry': 'air too dry',
+             'too_dark': 'too dark', 'too_much_light': 'too much light',
+             'cold_draft': 'cold draft from an open window', 'heat_sun_risk': 'hot sunny day at the window',
+             'check_soil': 'please check the soil (the model is still learning)',
+             'cold_window': 'cold at the window pane', 'radiator_heat': 'too warm above the radiator',
+             'radiator_dry_air': 'dry warm air from the radiator', 'cold_night_ahead': 'cold night ahead, bring it in'},
+      'de': {'round': 'Gießrunde', 'plants': 'Pflanze(n)', 'water': 'muss gegossen werden',
+             'fertilize': 'braucht Dünger', 'repot': 'sollte umgetopft werden',
+             'repot_unknown': ' (letztes Umtopfen unbekannt, bitte prüfen)', 'environment': 'Standort prüfen',
+             'dry': '💧 Gegossen (war trocken)', 'bone_dry': '🏜️ Gegossen (knochentrocken)', 'wet': '🌊 Noch nass',
+             'fertilized': '✅ Gedüngt', 'repotted': '✅ Umgetopft', 'later': '⏰ Später',
+             'two_weeks': '⏰ In 2 Wochen', 'not_today': '🔕 Heute nicht mehr',
+             'too_cold': 'zu kalt', 'too_hot': 'zu warm', 'air_too_dry': 'Luft zu trocken',
+             'too_dark': 'zu dunkel', 'too_much_light': 'zu viel Licht',
+             'cold_draft': 'kalte Zugluft durch offenes Fenster', 'heat_sun_risk': 'heißer Sonnentag am Fenster',
+             'check_soil': 'bitte Erde prüfen (das Modell lernt noch)',
+             'cold_window': 'kalt an der Fensterscheibe', 'radiator_heat': 'zu warm über der Heizung',
+             'radiator_dry_air': 'trockene Heizungsluft', 'cold_night_ahead': 'kalte Nacht, reinholen'}
+    }[lang] }}
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: digest
+          - condition: numeric_state
+            entity_id: !input presence
+            above: 0
+        sequence:
+          - variables:
+              due: >
+                {% set ns = namespace(l=[]) %}
+                {% for e in integration_entities('plant_brain') | select('match', 'binary_sensor\.') %}
+                  {% if is_state(e, 'on') and is_state_attr(e, 'task', 'water') %}
+                    {% set dev = device_id(e) %}
+                    {% set name = device_attr(dev, 'name_by_user') or device_attr(dev, 'name') %}
+                    {% set ns.l = ns.l + [name ~ ' (' ~ (area_name(e) or '-') ~ ')'] %}
+                  {% endif %}
+                {% endfor %}{{ ns.l | sort }}
+          - condition: template
+            value_template: "{{ due | count > 0 }}"
+          - action: "{{ notify_service }}"
+            data:
+              title: "🪴 {{ txt.round }}: {{ due | count }} {{ txt.plants }}"
+              message: "{{ due | join(', ') }}"
+      - conditions:
+          - condition: trigger
+            id: task
+          - condition: template
+            value_template: >
+              {{ trigger.from_state is not none
+                 and trigger.from_state.state not in ['unavailable']
+                 and trigger.to_state.state not in ['unknown', 'unavailable']
+                 and trigger.to_state.attributes.event_type in ['water', 'fertilize', 'repot', 'environment'] }}
+        sequence:
+          - variables:
+              a: "{{ trigger.to_state.attributes }}"
+              eid: "{{ a.device_id }}"
+              t: "{{ a.event_type }}"
+              text: >
+                {% if t == 'environment' %}
+                  {% set ns = namespace(r=[]) %}
+                  {% for d in a.details %}{% set ns.r = ns.r + [txt.get(d, d)] %}{% endfor %}
+                  {{ txt.environment }}: {{ ns.r | join(', ') }}
+                {% elif t == 'repot' %}
+                  {{ txt.repot }}{{ txt.repot_unknown if a.last_repot_unknown else '' }}
+                {% elif t == 'water' and 'check_soil' in a.details %}
+                  {{ txt.check_soil }}
+                {% else %}
+                  {{ txt[t] }}
+                {% endif %}
+          - action: "{{ notify_service }}"
+            data:
+              title: "🪴 {{ a.plant }}{{ ' · ' ~ a.room if a.room else '' }}"
+              message: "{{ a.plant }} {{ text | trim }}"
+              data:
+                tag: "plant_brain_{{ eid }}_{{ t }}"
+                actions: >
+                  {% if t == 'water' %}
+                  [{"action": "PB|watered|dry|{{ eid }}", "title": "{{ txt.dry }}"},
+                   {"action": "PB|watered|bone_dry|{{ eid }}", "title": "{{ txt.bone_dry }}"},
+                   {"action": "PB|watered|wet|{{ eid }}", "title": "{{ txt.wet }}"}]
+                  {% elif t == 'fertilize' %}
+                  [{"action": "PB|mark_fertilized||{{ eid }}", "title": "{{ txt.fertilized }}"},
+                   {"action": "PB|snooze|fertilize|{{ eid }}", "title": "{{ txt.later }}"}]
+                  {% elif t == 'repot' %}
+                  [{"action": "PB|mark_repotted||{{ eid }}", "title": "{{ txt.repotted }}"},
+                   {"action": "PB|snooze|repot|{{ eid }}", "title": "{{ txt.two_weeks }}"}]
+                  {% else %}
+                  [{"action": "PB|snooze|environment|{{ eid }}", "title": "{{ txt.not_today }}"}]
+                  {% endif %}
+      - conditions:
+          - condition: trigger
+            id: action
+          - condition: template
+            value_template: "{{ trigger.event.data.action is string and trigger.event.data.action.startswith('PB|') }}"
+        sequence:
+          - variables:
+              p: "{{ trigger.event.data.action.split('|') }}"
+          - choose:
+              - conditions: "{{ p[1] == 'watered' }}"
+                sequence:
+                  - action: plant_brain.watered
+                    data:
+                      device_id: "{{ p[3] }}"
+                      soil_state: "{{ p[2] }}"
+              - conditions: "{{ p[1] == 'snooze' }}"
+                sequence:
+                  - action: plant_brain.snooze
+                    data:
+                      device_id: "{{ p[3] }}"
+                      task: "{{ p[2] }}"
+            default:
+              - action: "plant_brain.{{ p[1] }}"
+                data:
+                  device_id: "{{ p[3] }}"

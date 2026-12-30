@@ -1,0 +1,25 @@
+{
+  "domain": "plant_brain",
+  "name": "PlantBrain",
+  "after_dependencies": [
+    "sun",
+    "weather"
+  ],
+  "categories": [
+    "garden_plants"
+  ],
+  "codeowners": [
+    "@PhilippBaumgarten"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "repairs"
+  ],
+  "documentation": "https://github.com/PhilippBaumgarten/plant_brain",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/PhilippBaumgarten/plant_brain/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.4.1"
+}

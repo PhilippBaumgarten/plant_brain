@@ -1,0 +1,61 @@
+# Self-assessment against the Home Assistant integration quality scale (rules as of Dec 2026).
+# Custom integrations have no tier; this file documents the status of each rule.
+rules:
+  # Bronze
+  action-setup: done              # services.py, registered in async_setup
+  appropriate-polling: done       # 10 min, calculated data
+  brands: done                    # custom_components/plant_brain/brand/
+  common-modules: done            # coordinator.py, entity.py
+  config-flow: done               # hub flow + sub-entry flows (plant, room); selectors + data_description everywhere
+  config-flow-test-coverage: todo # tests/test_config_flow.py, runs in CI
+  dependency-transparency: exempt # no external requirements
+  docs-actions: done
+  docs-conditions: exempt         # no own conditions
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers: done             # event entity "care_task"
+  entity-event-setup: done        # event.py subscribes in async_added_to_hass
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done     # botanical name validated and checked online; every chosen entity must exist
+  test-before-setup: done         # outdoor snapshot and every plant refreshed before platforms; missing sources -> repair issue
+  unique-config-entry: done       # single_config_entry; plant names unique per hub; one room sub-entry per area
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: exempt      # calculated values; missing inputs fall back to reference values
+  integration-owner: done         # @PhilippBaumgarten
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow: exempt   # no credentials
+  test-coverage: todo
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery: exempt
+  discovery-update-info: exempt
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: exempt
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices: done           # adding a plant sub-entry adds its device without a restart
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done      # plant and room sub-entries have reconfigure flows
+  repair-issues: done             # missing plant/room/global entity; fixable repair flow after a move (sub-entry scoped)
+  stale-devices: done             # plant devices belong to their sub-entry and go with it; stored state cleaned up
+  # Platinum
+  async-dependency: exempt
+  inject-websession: done
+  strict-typing: todo

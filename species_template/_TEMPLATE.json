@@ -1,0 +1,42 @@
+{
+  "id": "genus_species",
+  "botanical_name": "Genus species",
+  "rank": "species",
+  "synonyms": ["Oldgenus species"],
+  "common_names": {"de": "Deutscher Name", "en": "English name"},
+  "reviewed": "YYYY-MM-DD",
+  "approved_by": "",
+  "care": {
+    "watering_group": {"evidence": [
+      {"source": 1, "value": "topdry", "quote_short": "allow top inch to dry"},
+      {"source": 2, "value": "topdry"},
+      {"source": 3, "value": "moist"}]},
+    "growth_months": {"evidence": [
+      {"source": 1, "value": [3, 4, 5, 6, 7, 8, 9]},
+      {"source": 2, "value": [4, 5, 6, 7, 8, 9]}]},
+    "fertilize_interval_days": {"evidence": [
+      {"source": 1, "value": 14},
+      {"source": 2, "value": [14, 21]}]},
+    "winter_fertilize_interval_days": {"value": null, "status": "verified", "sources": [1, 2]},
+    "repot_interval_years": {"evidence": [
+      {"source": 1, "value": [2, 3]},
+      {"source": 3, "value": 2}]},
+    "repot_months": {"evidence": [
+      {"source": 1, "value": [3, 4, 5]},
+      {"source": 2, "value": [3, 4]}]},
+    "repot_fertilize_pause_weeks": {"evidence": [
+      {"source": 1, "value": [4, 6]},
+      {"source": 2, "value": 6}]},
+    "temp_min_c": {"evidence": [
+      {"source": 1, "value": 16},
+      {"source": 2, "value": 15}]},
+    "humidity_min_pct": {"evidence": [
+      {"source": 2, "value": 50},
+      {"source": 3, "value": 60}]}
+  },
+  "sources": [
+    {"id": 1, "tier": 1, "title": "Botanical garden / university / RHS page", "url": "https://example.org/a", "retrieved": "YYYY-MM-DD"},
+    {"id": 2, "tier": 2, "title": "Specialist society / OpenPlantbook", "url": "https://example.net/b", "retrieved": "YYYY-MM-DD"},
+    {"id": 3, "tier": 3, "title": "Gardening magazine", "url": "https://example.com/c", "retrieved": "YYYY-MM-DD"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "genus",
+  "botanical_name": "Genus",
+  "rank": "genus",
+  "synonyms": [],
+  "common_names": {"de": "Deutscher Gattungsname", "en": "English genus name"},
+  "reviewed": "YYYY-MM-DD",
+  "approved_by": "",
+  "care": {
+    "watering_group": {"evidence": [
+      {"source": 1, "value": "orchid_bark"},
+      {"source": 2, "value": "orchid_bark"}]}
+  },
+  "sources": [
+    {"id": 1, "tier": 1, "title": "Botanical garden page for the genus", "url": "https://example.org/genus", "retrieved": "YYYY-MM-DD"},
+    {"id": 2, "tier": 2, "title": "Specialist society care sheet for the genus", "url": "https://example.net/genus", "retrieved": "YYYY-MM-DD"}
+  ]
+}

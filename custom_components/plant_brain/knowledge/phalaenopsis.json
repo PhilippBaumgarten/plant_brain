@@ -1,0 +1,260 @@
+{
+  "id": "phalaenopsis",
+  "botanical_name": "Phalaenopsis",
+  "rank": "genus",
+  "synonyms": [],
+  "common_names": {
+    "de": "Schmetterlingsorchidee",
+    "en": "Moth orchid"
+  },
+  "reviewed": "2026-12-28",
+  "approved_by": "",
+  "care": {
+    "watering_group": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": "orchid_bark",
+          "quote_short": "not watered again until nearly dry"
+        },
+        {
+          "source": 2,
+          "value": "orchid_bark"
+        },
+        {
+          "source": 3,
+          "value": "orchid_bark"
+        },
+        {
+          "source": 4,
+          "value": "orchid_bark"
+        },
+        {
+          "source": 5,
+          "value": "orchid_bark"
+        }
+      ]
+    },
+    "growth_months": {
+      "evidence": [
+        {
+          "source": 5,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "quote_short": "Wachstumszeit von März bis Oktober alle 2 bis 4 Wochen"
+        }
+      ]
+    },
+    "fertilize_interval_days": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 14
+        },
+        {
+          "source": 2,
+          "value": 7
+        },
+        {
+          "source": 4,
+          "value": [
+            7,
+            14
+          ],
+          "quote_short": "twice monthly at half strength or weekly at quarter strength"
+        },
+        {
+          "source": 5,
+          "value": [
+            14,
+            28
+          ]
+        }
+      ]
+    },
+    "winter_fertilize_interval_days": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 14
+        }
+      ]
+    },
+    "repot_interval_years": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            1,
+            3
+          ]
+        },
+        {
+          "source": 2,
+          "value": 2
+        },
+        {
+          "source": 3,
+          "value": 2
+        },
+        {
+          "source": 4,
+          "value": 2
+        },
+        {
+          "source": 5,
+          "value": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "repot_months": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "source": 2,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 3,
+          "value": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "quote_short": "can be re-potted at any time of year"
+        },
+        {
+          "source": 5,
+          "value": [
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "temp_min_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 15.6
+        },
+        {
+          "source": 2,
+          "value": 10
+        },
+        {
+          "source": 3,
+          "value": 16
+        },
+        {
+          "source": 5,
+          "value": 15
+        }
+      ]
+    },
+    "temp_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            32.2,
+            35
+          ]
+        },
+        {
+          "source": 2,
+          "value": 35
+        },
+        {
+          "source": 3,
+          "value": 30
+        }
+      ]
+    },
+    "humidity_min_pct": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 50
+        },
+        {
+          "source": 2,
+          "value": 50,
+          "quote_short": "Tropical orchids prefer humidity of 50% or higher."
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": 1,
+      "tier": 2,
+      "title": "Phalaenopsis Culture Sheet - American Orchid Society",
+      "url": "https://www.aos.org/orchid-care/care-sheets/phalaenopsis-culture-sheet",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": 2,
+      "tier": 1,
+      "title": "Phalaenopsis (Moth Orchid) - Visual Guide, Missouri Botanical Garden",
+      "url": "https://www.missouribotanicalgarden.org/gardens-gardening/your-garden/help-for-the-home-gardener/advice-tips-resources/visual-guides/phalaenopsis",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": 3,
+      "tier": 1,
+      "title": "How to grow Phalaenopsis (moth orchids) / RHS Growing Guide",
+      "url": "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": 4,
+      "tier": 1,
+      "title": "Phalaenopsis - North Carolina Extension Gardener Plant Toolbox (NC State Extension)",
+      "url": "https://plants.ces.ncsu.edu/plants/phalaenopsis/",
+      "retrieved": "2026-12-28"
+    },
+    {
+      "id": 5,
+      "tier": 3,
+      "title": "Orchideen richtig pflegen: Der Ratgeber für Phalaenopsis - garten.at",
+      "url": "https://garten.at/zimmerpflanzen/orchideen-pflegen/",
+      "retrieved": "2026-12-28"
+    }
+  ]
+}
