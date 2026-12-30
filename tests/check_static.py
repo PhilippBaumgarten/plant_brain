@@ -140,10 +140,13 @@ for flow, (cls_name, tr) in FLOWS.items():
             labels |= set(block.get("data", {}))
             if set(block.get("data", {})) != set(block.get("data_description", {})):
                 errors.append(f"{flow}.{name}: data and data_description differ")
-        for sec in step.get("sections", {}):
-            ic = icons.get("config_subentries", {}).get(flow) if flow in ("plant", "room") else icons.get(flow)
+        # hassfest accepts section icons only for the config and options flows (not for sub-entry flows)
+        for sec in step.get("sections", {}) if flow in ("config", "options") else ():
+            ic = icons.get(flow)
             if sec not in ((ic or {}).get("step", {}).get(step_id, {}).get("sections", {})):
                 errors.append(f"{flow}.{step_id}: section {sec} has no icon")
+if "config_subentries" in icons:
+    errors.append("icons.json: hassfest does not allow 'config_subentries'")
     used = set(re.findall(r'step_id="([a-z_]+)"', body)) | set(re.findall(r'_menu\("([a-z_]+)"', body))
     for s in used - set(tr["step"]):
         errors.append(f"{flow}: step {s} has no translation")
@@ -176,6 +179,13 @@ for c in field_consts:
 for tk in set(re.findall(r'_select\([^,]+, (CONF_[A-Z_]+)', flow_src + (R / "repairs.py").read_text())):
     if const[tk] not in en["selector"]:
         errors.append(f"selector {const[tk]} untranslated")
+# device selectors: only the filter keys Home Assistant knows (hassfest rejects e.g. model_id)
+for svc, spec in svcs.items():
+    for fname, field in ((spec or {}).get("fields") or {}).items():
+        dev = ((field or {}).get("selector") or {}).get("device")
+        if isinstance(dev, dict):
+            for key in set(dev) - {"integration", "manufacturer", "model", "entity", "multiple", "filter"}:
+                errors.append(f"services.yaml: {svc}.{fname}: device selector key {key} is not allowed")
 for tk in set(re.findall(r"translation_key: ([a-z_]+)", (R / "services.yaml").read_text())):
     if tk not in en["selector"]:
         errors.append(f"action selector {tk} untranslated")

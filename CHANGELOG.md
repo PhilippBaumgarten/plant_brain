@@ -8,6 +8,9 @@
 - Tests use a neutral reference location.
 - The name is written PlantBrain everywhere users see it (Home Assistant, Marketplace, README); the domain stays
   `plant_brain`. The hub device of a new setup is called PlantBrain, so its entity IDs start with `plantbrain_`.
+- Fixed for hassfest: the plant picker of the actions filters by integration only (the device filter has no
+  model ID); choosing the PlantBrain hub instead of a plant gives a clear error. Section icons only in the
+  setup and options dialogs (Home Assistant has none for sub-entry dialogs).
 
 ## 0.4.0
 - One PlantBrain entry (like Battery Notes or Hue): global settings for weather, sun, outdoor sensors, the rules for

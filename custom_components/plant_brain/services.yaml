@@ -5,7 +5,6 @@ watered:
       selector:
         device:
           integration: plant_brain
-          model_id: plant
     soil_state:
       selector:
         select:
@@ -18,7 +17,6 @@ mark_fertilized:
       selector:
         device:
           integration: plant_brain
-          model_id: plant
 mark_repotted:
   fields:
     device_id:
@@ -26,7 +24,6 @@ mark_repotted:
       selector:
         device:
           integration: plant_brain
-          model_id: plant
     date:
       selector:
         date:
@@ -54,7 +51,6 @@ mark_rotated:
       selector:
         device:
           integration: plant_brain
-          model_id: plant
 snooze:
   fields:
     device_id:
@@ -62,7 +58,6 @@ snooze:
       selector:
         device:
           integration: plant_brain
-          model_id: plant
     task:
       required: true
       selector:
@@ -83,7 +78,6 @@ set_health:
       selector:
         device:
           integration: plant_brain
-          model_id: plant
     health:
       required: true
       selector:

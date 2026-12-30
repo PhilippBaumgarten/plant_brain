@@ -186,28 +186,5 @@
         }
       }
     }
-  },
-  "config_subentries": {
-    "plant": {
-      "step": {
-        "location": {
-          "sections": {
-            "plant_sensors": "mdi:thermometer-lines",
-            "light_extras": "mdi:lightbulb-on-outline"
-          }
-        },
-        "spot": {
-          "sections": {
-            "plant_sensors": "mdi:thermometer-lines",
-            "light_extras": "mdi:lightbulb-on-outline"
-          }
-        },
-        "pot": {
-          "sections": {
-            "advanced": "mdi:tune"
-          }
-        }
-      }
-    }
   }
 }
