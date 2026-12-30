@@ -358,7 +358,7 @@
       "error": {
         "entity_not_found": "A selected entity does not exist.",
         "name_format": "This is not a botanical name. Use genus and species, like Barkeria skinneri.",
-        "name_genus_only": "Add the species, like Phalaenopsis amabilis. If it is unknown, use Phalaenopsis hybrid or the cultivar in single quotes.",
+        "name_genus_only": "One word is not enough: add the species, like Phalaenopsis amabilis. A common name like Orchid does not identify a plant. If the species is unknown, use Phalaenopsis hybrid or the cultivar in single quotes.",
         "name_unspecific": "Enter the species instead of sp. If it is unknown, use the genus and hybrid, like Phalaenopsis hybrid.",
         "name_cultivar_quotes": "Write the species in lower case (Barkeria skinneri) and put cultivars in single quotes (Monstera deliciosa 'Thai Constellation').",
         "name_exists": "Another plant already has this name."

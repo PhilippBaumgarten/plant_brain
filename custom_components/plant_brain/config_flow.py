@@ -54,7 +54,8 @@ CONFIRM_STEP = {"synonym": "name_synonym", "corrected": "name_corrected",
 
 # ---------------------------------------------------------------- selectors and schemas
 def _entity(domain: str | list[str], device_class: str | None = None, multiple: bool = False) -> sel.EntitySelector:
-    return sel.EntitySelector(sel.EntitySelectorConfig(domain=domain, device_class=device_class, multiple=multiple))
+    extra = {"device_class": device_class} if device_class else {}   # selector configs take no None values
+    return sel.EntitySelector(sel.EntitySelectorConfig(domain=domain, multiple=multiple, **extra))
 
 
 def _filtered(filters: list[dict[str, Any]], multiple: bool = True) -> sel.EntitySelector:
@@ -68,8 +69,16 @@ def _select(options: list[str], key: str, multiple: bool = False) -> sel.SelectS
 
 
 def _number(low: float, high: float, step: float, unit: str | None = None) -> sel.NumberSelector:
+    extra = {"unit_of_measurement": unit} if unit else {}   # must be a string when given, never None
     return sel.NumberSelector(sel.NumberSelectorConfig(
-        min=low, max=high, step=step, unit_of_measurement=unit, mode=sel.NumberSelectorMode.BOX))
+        min=low, max=high, step=step, mode=sel.NumberSelectorMode.BOX, **extra))
+
+
+def _runtime(entry: ConfigEntry) -> Any:
+    """Runtime data of a loaded hub, else None (it is set only by a completed setup)."""
+    if entry.state is not ConfigEntryState.LOADED:
+        return None
+    return getattr(entry, "runtime_data", None)
 
 
 def _language(hass: HomeAssistant) -> str:
@@ -332,10 +341,8 @@ class PlantSubentryFlow(ConfigSubentryFlow):
         return (self._check or NameCheck("offline")).as_dict(dt_util.now().date().isoformat())
 
     def _coordinator(self) -> Any:
-        entry = self._get_entry()
-        if entry.state is not ConfigEntryState.LOADED:
-            return None
-        return entry.runtime_data.plants.get(self._get_reconfigure_subentry().subentry_id)
+        runtime = _runtime(self._get_entry())
+        return runtime.plants.get(self._get_reconfigure_subentry().subentry_id) if runtime else None
 
     # ---- name check (shared by add and reconfigure)
     async def _async_check_name(self) -> SubentryFlowResult:
@@ -525,8 +532,8 @@ class RoomSubentryFlow(ConfigSubentryFlow):
 
     def _detected(self, area_id: str) -> dict[str, Any]:
         entry = self._get_entry()
-        classes = (entry.runtime_data.source_classes if entry.state is ConfigEntryState.LOADED
-                   else entry.options.get("source_classes"))
+        runtime = _runtime(entry)
+        classes = runtime.source_classes if runtime else entry.options.get("source_classes")
         return async_detect_room(self.hass, area_id, list(classes or []) or ["multisensor", "thermostat",
                                                                             "climate_sensor"])
 

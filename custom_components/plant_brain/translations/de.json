@@ -358,7 +358,7 @@
       "error": {
         "entity_not_found": "Eine gewählte Entität existiert nicht.",
         "name_format": "Das ist kein botanischer Name. Gib Gattung und Art an, etwa Barkeria skinneri.",
-        "name_genus_only": "Ergänze die Art, etwa Phalaenopsis amabilis. Ist sie unbekannt, nimm Phalaenopsis hybrid oder die Sorte in einfachen Anführungszeichen.",
+        "name_genus_only": "Ein Wort reicht nicht: Ergänze die Art, etwa Phalaenopsis amabilis. Ein Trivialname wie Orchidee bestimmt keine Pflanze. Ist die Art unbekannt, nimm Phalaenopsis hybrid oder die Sorte in einfachen Anführungszeichen.",
         "name_unspecific": "Gib die Art statt sp. an. Ist sie unbekannt, nimm Gattung und hybrid, etwa Phalaenopsis hybrid.",
         "name_cultivar_quotes": "Schreibe die Art klein (Barkeria skinneri) und Sorten in einfache Anführungszeichen (Monstera deliciosa 'Thai Constellation').",
         "name_exists": "Eine andere Pflanze hat bereits diesen Namen."

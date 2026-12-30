@@ -219,5 +219,15 @@ for p in R.glob("*.py"):
         if methods & {"async_added_to_hass", "async_will_remove_from_hass"} and "async_entity_id_changed" not in methods:
             errors.append(f"{p.name}:{cls.name} lacks async_entity_id_changed (in-place entity ID change)")
 
+# selector configs are validated strictly: optional string keys must be left out, never passed as None
+for p in R.glob("*.py"):
+    for call in [n for n in ast.walk(ast.parse(p.read_text())) if isinstance(n, ast.Call)]:
+        fn = call.func.attr if isinstance(call.func, ast.Attribute) else getattr(call.func, "id", "")
+        if fn.endswith("SelectorConfig"):
+            for kw in call.keywords:
+                if kw.arg in {"unit_of_measurement", "device_class"} and not isinstance(
+                        kw.value, (ast.Constant, ast.List)):
+                    errors.append(f"{p.name}:{call.lineno}: {fn}({kw.arg}=...) may pass None; add it only when set")
+
 print("\n".join(errors) if errors else "static checks: all passed")
 sys.exit(1 if errors else 0)

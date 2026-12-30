@@ -1,4 +1,5 @@
-"""Setup, entities, actions, placement, moving (pytest-homeassistant-custom-component)."""
+"""Setup, entities, actions, placement, moving (pytest-homeassistant)."""
+import logging
 from unittest.mock import patch
 
 import pytest
@@ -50,10 +51,28 @@ def _plant(entry):
     return next(iter(entry.runtime_data.plants.values()))
 
 
-async def test_setup_and_unload(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+def _entity_id(hass: HomeAssistant, entry: MockConfigEntry, platform: str, key: str, plant=None) -> str:
+    """Entity ID looked up by unique ID, so the tests do not depend on how Home Assistant names entities."""
+    reg = er.async_get(hass)
+    entity_id = reg.async_get_entity_id(platform, DOMAIN, f"{plant.subentry_id if plant else entry.entry_id}_{key}")
+    registered = sorted(e.entity_id for e in er.async_entries_for_config_entry(reg, entry.entry_id))
+    assert entity_id, f"{platform} '{key}' is not registered. Registered: {registered}"
+    return entity_id
+
+
+EXPECTED = (("sensor", "moisture"), ("sensor", "next_watering"), ("sensor", "next_fertilizing"),
+            ("sensor", "next_repot"), ("sensor", "status"), ("binary_sensor", "needs_water"),
+            ("button", "mark_watered"), ("select", "placement"), ("select", "health"), ("event", "care_task"))
+
+
+async def test_setup_and_unload(hass: HomeAssistant, entry: MockConfigEntry, caplog: pytest.LogCaptureFixture) -> None:
     assert entry.state is ConfigEntryState.LOADED
-    assert hass.states.get("sensor.orchid_estimated_soil_moisture") is not None
-    assert hass.states.get("sensor.plantbrain_plants_to_water") is not None
+    errors = [r.getMessage() for r in caplog.get_records("setup") if r.levelno >= logging.ERROR]
+    c = _plant(entry)
+    for platform, key in EXPECTED:
+        entity_id = _entity_id(hass, entry, platform, key, c)
+        assert hass.states.get(entity_id) is not None, f"{entity_id} has no state. Errors during setup: {errors}"
+    assert hass.states.get(_entity_id(hass, entry, "sensor", "plants_to_water")) is not None
     await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
 
@@ -76,7 +95,8 @@ async def test_watered_by_device(hass: HomeAssistant, entry: MockConfigEntry) ->
     c = _plant(entry)
     c.s["moisture"] = 15.0
     await hass.services.async_call(DOMAIN, "watered", {"device_id": c.device_id, "soil_state": "dry"}, blocking=True)
-    assert c.s["moisture"] == 100.0 and c.s["feedback"][-1]["soil"] == "dry"
+    # a refresh right after watering may already have dried the pot by a few millionths
+    assert c.s["moisture"] == pytest.approx(100.0, abs=0.01) and c.s["feedback"][-1]["soil"] == "dry"
 
 
 async def test_unknown_plant_raises(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -86,13 +106,16 @@ async def test_unknown_plant_raises(hass: HomeAssistant, entry: MockConfigEntry)
 
 async def test_placement_select_needs_no_reload(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     c = _plant(entry)
+    placement = _entity_id(hass, entry, "select", "placement", c)
+    assert hass.states.get(placement).state == "windowsill_radiator"
     with patch.object(hass.config_entries, "async_schedule_reload") as reload:
         await hass.services.async_call("select", "select_option",
-                                       {"entity_id": "select.orchid_placement", "option": "windowsill"}, blocking=True)
+                                       {"entity_id": placement, "option": "windowsill"}, blocking=True)
         await hass.async_block_till_done()
     reload.assert_not_called()
     assert c.placement == "windowsill" and c.s["log"][-1]["event"] == "moved"
     assert entry.subentries[c.subentry_id].data["placement"] == "windowsill"
+    assert hass.states.get(placement).state == "windowsill"
 
 
 async def test_moving_asks_for_the_new_spot(hass: HomeAssistant, entry: MockConfigEntry) -> None:

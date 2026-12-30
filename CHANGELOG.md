@@ -13,6 +13,11 @@
   setup and options dialogs (Home Assistant has none for sub-entry dialogs).
 - Tests use `pytest-homeassistant`, the official test package of Home Assistant (the former
   `pytest-homeassistant-custom-component` stopped at Home Assistant 2026.10 and no longer works).
+- Fixed in the plant dialog: the light factor field had an empty unit, which Home Assistant 2026.12 rejects, so the
+  dialog stopped after the name. Selector settings are now only passed when they have a value.
+- The room dialog no longer fails while PlantBrain is still starting. A single word like "Orchid" now gets the hint
+  to add the species.
+- Tests find entities by their unique ID instead of a fixed entity ID and report what failed during setup.
 
 ## 0.4.0
 - One PlantBrain entry (like Battery Notes or Hue): global settings for weather, sun, outdoor sensors, the rules for

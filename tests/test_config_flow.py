@@ -1,4 +1,4 @@
-"""Config, options and sub-entry flows (pytest-homeassistant-custom-component)."""
+"""Config, options and sub-entry flows (pytest-homeassistant)."""
 from unittest.mock import patch
 
 import pytest
@@ -69,8 +69,11 @@ async def test_add_plant(hass: HomeAssistant, hub: MockConfigEntry) -> None:
     assert sub.data["light_factor"] == 1.0 and sub.data["location_area"] == "bedroom"
 
 
-@pytest.mark.parametrize(("name", "error"), [("Phalaenopsis", "name_genus_only"), ("Ficus sp.", "name_unspecific"),
-                                             ("orchid", "name_format")])
+@pytest.mark.parametrize(("name", "error"), [
+    ("Phalaenopsis", "name_genus_only"), ("Ficus sp.", "name_unspecific"),
+    ("orchid", "name_genus_only"),      # a common name is one word: ask for genus and species
+    ("4 orchids", "name_format"),       # not a botanical name at all
+])
 async def test_invalid_names(hass: HomeAssistant, hub: MockConfigEntry, name: str, error: str) -> None:
     result = await _start_plant(hass, hub)
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"botanical_name": name})
