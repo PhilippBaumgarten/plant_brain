@@ -11,6 +11,8 @@
 - Fixed for hassfest: the plant picker of the actions filters by integration only (the device filter has no
   model ID); choosing the PlantBrain hub instead of a plant gives a clear error. Section icons only in the
   setup and options dialogs (Home Assistant has none for sub-entry dialogs).
+- Tests use `pytest-homeassistant`, the official test package of Home Assistant (the former
+  `pytest-homeassistant-custom-component` stopped at Home Assistant 2026.10 and no longer works).
 
 ## 0.4.0
 - One PlantBrain entry (like Battery Notes or Hue): global settings for weather, sun, outdoor sensors, the rules for

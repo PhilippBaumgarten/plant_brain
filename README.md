@@ -307,7 +307,7 @@ are kept.
 
 ## Development
 - `python tests/check_static.py`: consistency of texts, icons, actions, flows and Home Assistant conventions.
-- `pytest` with `pytest-homeassistant-custom-component`.
+- `pytest` with `pytest-homeassistant`, the official test package of Home Assistant.
 - Both run in the GitHub workflow *Validate* on every push and every Monday, together with hassfest and the
   Marketplace check.
 - **Release:** raise `version` in `manifest.json`, add a section `## <version>` to `CHANGELOG.md`, then run the

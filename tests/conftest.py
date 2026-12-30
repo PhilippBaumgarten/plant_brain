@@ -1,10 +1,4 @@
-"""Fixtures (pytest-homeassistant-custom-component)."""
-import pytest
+"""Fixtures for the Home Assistant tests (package pytest-homeassistant).
 
-
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    """Load custom_components/ in every test."""
-    yield
+The hass fixture enables custom integrations by default, so no wrapper fixture is needed.
+"""
