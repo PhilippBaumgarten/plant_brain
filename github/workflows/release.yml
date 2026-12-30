@@ -1,0 +1,51 @@
+name: Release
+
+# Run by hand: Actions -> Release -> Run workflow.
+# Takes the version from manifest.json and the notes from CHANGELOG.md, checks the code and
+# publishes the release vX.Y.Z. Home Assistant (Marketplace) then offers the update.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install pyyaml
+      - name: Static checks
+        run: python tests/check_static.py
+      - name: Version and release notes
+        id: meta
+        run: |
+          VERSION=$(python -c "import json; print(json.load(open('custom_components/plant_brain/manifest.json'))['version'])")
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::v$VERSION already exists. Raise the version in manifest.json and add it to CHANGELOG.md."
+            exit 1
+          fi
+          python - "$VERSION" > notes.md <<'PY'
+          import re, sys
+          version = sys.argv[1]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          match = re.search(rf"^## {re.escape(version)}\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+          if not match:
+              sys.exit(f"CHANGELOG.md has no section '## {version}'")
+          print(match.group(1).strip())
+          PY
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Package for manual installation
+        run: cd custom_components && zip -qr ../plant_brain.zip plant_brain
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.meta.outputs.version }}" plant_brain.zip \
+            --title "v${{ steps.meta.outputs.version }}" --notes-file notes.md --target "$GITHUB_SHA"
