@@ -2,8 +2,10 @@ blueprint:
   name: PlantBrain – care notifications
   description: >
     Daily watering round plus an instant notification as soon as a new care task is due
-    (event entity "Care task"). Buttons in the notification log the care; the soil feedback
-    trains the model of the plant. Notification texts in English or German.
+    (event entity "Care task"). The watering notification says how to check the soil of the plant;
+    its buttons log the result (dry, still moist, dried out), which trains the model of the plant.
+    Notification texts in English or German. Optional: with a Workday sensor, the watering round
+    comes at a second time on days off (weekends and holidays).
   domain: automation
   author: PlantBrain
   homeassistant:
@@ -38,6 +40,23 @@ blueprint:
       default: "08:00:00"
       selector:
         time: {}
+    workday:
+      name: Workday sensor (optional)
+      description: >
+        Binary sensor of the Workday integration. On days off (sensor off) the watering round comes at
+        the time below instead. Leave empty to use one time every day.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - integration: workday
+              domain: binary_sensor
+    free_day_time:
+      name: Time of the watering round on days off
+      description: Only used with a Workday sensor.
+      default: "09:30:00"
+      selector:
+        time: {}
     presence:
       name: Home zone
       description: The watering round is only sent when at least one person is in this zone.
@@ -52,6 +71,9 @@ triggers:
   - trigger: time
     at: !input digest_time
     id: digest
+  - trigger: time
+    at: !input free_day_time
+    id: digest_free
   - trigger: state
     entity_id: !input care_events
     id: task
@@ -61,12 +83,18 @@ triggers:
 variables:
   notify_service: !input notify_service
   lang: !input language
+  workday: !input workday
   txt: >
     {{ {
       'en': {'round': 'Watering round', 'plants': 'plant(s)', 'water': 'needs water',
              'fertilize': 'needs fertilizer', 'repot': 'should be repotted',
              'repot_unknown': ' (last repotting unknown, please check)', 'environment': 'check the location',
-             'dry': '💧 Watered (was dry)', 'bone_dry': '🏜️ Watered (bone dry)', 'wet': '🌊 Still wet',
+             'dry': '💧 Dry – watered', 'still_moist': '⏳ Still moist – not watered',
+             'bone_dry': '🏜️ Dried out – watered',
+             'check_moist': 'water when the top 1–2 cm are dry', 'check_topdry': 'water when the top 3 cm are dry',
+             'check_mostlydry': 'water when about two thirds of the pot are dry',
+             'check_succulent': 'water when the whole pot is dry',
+             'check_orchid_bark': 'water when the roots are silvery grey',
              'fertilized': '✅ Fertilized', 'repotted': '✅ Repotted', 'later': '⏰ Later',
              'two_weeks': '⏰ In 2 weeks', 'not_today': '🔕 Not today',
              'too_cold': 'too cold', 'too_hot': 'too hot', 'air_too_dry': 'air too dry',
@@ -78,7 +106,13 @@ variables:
       'de': {'round': 'Gießrunde', 'plants': 'Pflanze(n)', 'water': 'muss gegossen werden',
              'fertilize': 'braucht Dünger', 'repot': 'sollte umgetopft werden',
              'repot_unknown': ' (letztes Umtopfen unbekannt, bitte prüfen)', 'environment': 'Standort prüfen',
-             'dry': '💧 Gegossen (war trocken)', 'bone_dry': '🏜️ Gegossen (knochentrocken)', 'wet': '🌊 Noch nass',
+             'dry': '💧 Trocken – gegossen', 'still_moist': '⏳ Noch feucht – nicht gegossen',
+             'bone_dry': '🏜️ Ausgetrocknet – gegossen',
+             'check_moist': 'gießen, wenn die oberen 1–2 cm trocken sind',
+             'check_topdry': 'gießen, wenn die oberen 3 cm trocken sind',
+             'check_mostlydry': 'gießen, wenn etwa zwei Drittel des Topfs trocken sind',
+             'check_succulent': 'gießen, wenn der ganze Topf trocken ist',
+             'check_orchid_bark': 'gießen, wenn die Wurzeln silbrig-grau sind',
              'fertilized': '✅ Gedüngt', 'repotted': '✅ Umgetopft', 'later': '⏰ Später',
              'two_weeks': '⏰ In 2 Wochen', 'not_today': '🔕 Heute nicht mehr',
              'too_cold': 'zu kalt', 'too_hot': 'zu warm', 'air_too_dry': 'Luft zu trocken',
@@ -92,7 +126,12 @@ actions:
   - choose:
       - conditions:
           - condition: trigger
-            id: digest
+            id: [digest, digest_free]
+          # without a Workday sensor every day is a workday; an unavailable sensor counts as a workday
+          - condition: template
+            value_template: >
+              {% set free = workday is string and workday != '' and is_state(workday, 'off') %}
+              {{ (trigger.id == 'digest' and not free) or (trigger.id == 'digest_free' and free) }}
           - condition: numeric_state
             entity_id: !input presence
             above: 0
@@ -134,8 +173,9 @@ actions:
                   {{ txt.environment }}: {{ ns.r | join(', ') }}
                 {% elif t == 'repot' %}
                   {{ txt.repot }}{{ txt.repot_unknown if a.last_repot_unknown else '' }}
-                {% elif t == 'water' and 'check_soil' in a.details %}
-                  {{ txt.check_soil }}
+                {% elif t == 'water' %}
+                  {% set hint = txt.get('check_' ~ (a.watering_group or ''), '') %}
+                  {{ txt.check_soil if 'check_soil' in a.details else txt.water }}{{ ' · ' ~ hint if hint else '' }}
                 {% else %}
                   {{ txt[t] }}
                 {% endif %}
@@ -148,8 +188,8 @@ actions:
                 actions: >
                   {% if t == 'water' %}
                   [{"action": "PB|watered|dry|{{ eid }}", "title": "{{ txt.dry }}"},
-                   {"action": "PB|watered|bone_dry|{{ eid }}", "title": "{{ txt.bone_dry }}"},
-                   {"action": "PB|watered|wet|{{ eid }}", "title": "{{ txt.wet }}"}]
+                   {"action": "PB|watered|still_moist|{{ eid }}", "title": "{{ txt.still_moist }}"},
+                   {"action": "PB|watered|bone_dry|{{ eid }}", "title": "{{ txt.bone_dry }}"}]
                   {% elif t == 'fertilize' %}
                   [{"action": "PB|mark_fertilized||{{ eid }}", "title": "{{ txt.fertilized }}"},
                    {"action": "PB|snooze|fertilize|{{ eid }}", "title": "{{ txt.later }}"}]

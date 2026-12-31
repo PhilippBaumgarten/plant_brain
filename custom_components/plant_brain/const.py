@@ -15,8 +15,6 @@ COLD_DRAFT_OUTDOOR_C: Final = 10.0
 COLD_WINDOW_OUTDOOR_C: Final = 5.0
 RADIATOR_ACTIVE: Final = 0.3        # heat load from which the radiator counts as the cause
 SPECIES_MAX_BYTES: Final = 262_144
-GBIF_MATCH_URL: Final = "https://api.gbif.org/v2/species/match"
-GBIF_TIMEOUT_S: Final = 10
 
 SUBENTRY_PLANT: Final = "plant"
 SUBENTRY_ROOM: Final = "room"
@@ -32,7 +30,9 @@ CONF_PRECIP: Final = "precipitation_sensor"
 CONF_SOURCE_CLASSES: Final = "source_classes"
 CONF_TRANSMISSION: Final = "window_transmission"     # %
 CONF_HEATING_LIMIT: Final = "heating_limit"          # °C
-CONF_RADIATOR_OFFSET: Final = "radiator_offset"      # K
+CONF_RADIATOR_OFFSET: Final = "radiator_offset"      # °C above the room
+CONF_CLEAR_STATISTICS: Final = "clear_statistics"    # delete the statistics of deleted plants
+DEFAULT_CLEAR_STATISTICS: Final = True
 SECTION_OUTDOOR: Final = "outdoor_sensors"
 SECTION_DETECTION: Final = "room_detection"
 SECTION_PHYSICS: Final = "physics"
@@ -40,6 +40,12 @@ OUTDOOR_SENSOR_KEYS: Final = (CONF_OUT_TEMP, CONF_OUT_HUMIDITY, CONF_IRRADIANCE,
 HUB_ENTITY_KEYS: Final = (CONF_WEATHER, CONF_SUN, *OUTDOOR_SENSOR_KEYS)
 DEFAULT_TRANSMISSION: Final = 70
 DEFAULT_HEATING_LIMIT: Final = 15.0
+# hub sensors renamed after a release: old key -> (new key, {old name: new name} as entity ID slugs of the
+# English and the German name, so a generated entity ID can follow the new name)
+RENAMED_HUB_SENSORS: Final = {
+    "heating_demand": ("estimated_heating_power",
+                       {"heating_demand": "estimated_heating_power", "heizbedarf": "geschatzte_heizleistung"}),
+}
 DEFAULT_RADIATOR_OFFSET: Final = 6.0
 
 # ---------------------------------------------------------------- room (sub-entry, once per area)
@@ -54,8 +60,8 @@ ROOM_KEYS: Final = (CONF_ROOM_TEMP, CONF_ROOM_HUMIDITY, CONF_ROOM_LUX, CONF_ROOM
 # ---------------------------------------------------------------- plant (sub-entry)
 CONF_BOTANICAL: Final = "botanical_name"
 CONF_DISPLAY_NAME: Final = "display_name"     # flow field only; stored as the sub-entry title
-CONF_TAXON: Final = "taxon"                   # result of the online name check
-CONF_SPECIES: Final = "species"               # optional manual species-file override
+CONF_TAXON: Final = "taxon"                   # 0.1-0.4 online name check: dropped when a plant is changed
+CONF_SPECIES: Final = "species"               # optional manual care guide entry
 CONF_LOCATION_AREA: Final = "location_area"   # room for which the spot details were confirmed
 CONF_PLACEMENT: Final = "placement"
 CONF_WINDOW_DIRECTION: Final = "window_direction"
@@ -86,17 +92,27 @@ PLANT_ENTITY_KEYS: Final = (*PLANT_SENSOR_KEYS, CONF_COVER, CONF_GROW_LIGHT)
 SPOT_KEYS: Final = (CONF_PLACEMENT, CONF_WINDOW_DIRECTION, CONF_LIGHT_FACTOR, *PLANT_SENSOR_KEYS, *LIGHT_KEYS)
 CARE_KEYS: Final = (CONF_WATERING_GROUP, CONF_STRICT, CONF_SPECIES, CONF_POT_DIAMETER, CONF_POT_MATERIAL)
 
-ATTR_PLANT: Final = "plant"
 
 PLACEMENT_OPTIONS: Final = PLACEMENTS
 POT_MATERIALS: Final = ["plastic", "glazed_ceramic", "terracotta", "glass", "self_watering"]
 WINDOW_DIRECTIONS: Final = ["none", "north", "northeast", "east", "southeast", "south", "southwest", "west",
                             "northwest"]
 SUN_RISK_DIRECTIONS: Final = frozenset({"south", "southwest", "west"})
-SOIL_STATES: Final = ["wet", "moist", "dry", "bone_dry"]
+# soil feedback: what the soil was like at the check depth of the watering group, from wet to dried out
+SOIL_STATES: Final = ["wet", "still_moist", "dry", "bone_dry"]
+SOIL_NOT_WATERED: Final = frozenset({"wet", "still_moist"})   # checked only, not watered
 HEALTH_STATES: Final = ["healthy", "stressed", "sick", "resting"]
+# care guide view (attributes of the care profile sensor and response of the get_care_guide action);
+# none of it goes into the recorder
+CARE_GUIDE_ATTRIBUTES: Final = (
+    "botanical_name", "entry", "entry_name", "match", "summary",
+    "watering", "watering_group", "water_below_pct",
+    "fertilizing", "fertilize_months", "fertilize_interval_days", "winter_fertilize_interval_days",
+    "temperature", "temperature_optimal_c", "temperature_limits_c",
+    "humidity", "humidity_optimal_pct", "humidity_alert_below_pct",
+    "light", "repotting", "repot_interval_years", "repot_months",
+    "toxicity", "toxic_to", "propagation", "tips", "problems",
+    "value_quality", "notes", "reviewed", "approved_by", "sources",
+)
 TASKS: Final = ["water", "fertilize", "repot", "rotate", "environment"]
-ENVIRONMENT_CODES: Final = ["too_cold", "cold_window", "too_hot", "radiator_heat", "air_too_dry",
-                            "radiator_dry_air", "too_dark", "too_much_light", "cold_draft", "heat_sun_risk",
-                            "cold_night_ahead"]
 SNOOZE_DEFAULT_H: Final = {"water": 12, "fertilize": 72, "repot": 24 * 14, "rotate": 72, "environment": 24}

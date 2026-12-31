@@ -6,11 +6,13 @@
         "description": "Weather in use: **{weather}**. Found on its device: {found}. PlantBrain uses the weather, the sun position and the outdoor sensors for all plants: light through each window, cold window panes, heating season and heat warnings.",
         "data": {
           "weather_entity": "Weather",
-          "sun_entity": "Sun"
+          "sun_entity": "Sun",
+          "clear_statistics": "Delete statistics of deleted plants"
         },
         "data_description": {
           "weather_entity": "Forecast for heat and frost warnings. A Deutscher Wetterdienst (DWD) weather entity is chosen first if installed.",
-          "sun_entity": "Sun position for the light at each window. Leave empty to calculate it from the home location."
+          "sun_entity": "Sun position for the light at each window. Leave empty to calculate it from the home location.",
+          "clear_statistics": "On: when you delete a plant, its long-term statistics (moisture, temperature, humidity, light and so on) are deleted too, and all PlantBrain statistics when you remove PlantBrain. Otherwise Home Assistant keeps them, and a new plant with the same name could continue the old history. Cannot be undone, except from a backup."
         },
         "sections": {
           "outdoor_sensors": {
@@ -52,7 +54,7 @@
             "data_description": {
               "window_transmission": "Share of daylight that passes the window. Double glazing about 70 %, triple glazing about 55 %.",
               "heating_limit": "Daily mean outdoor temperature below which the heating runs. Used where no thermostat is known.",
-              "radiator_offset": "Extra warmth at a plant on the windowsill above a radiator that is fully on."
+              "radiator_offset": "How much warmer the air at a plant on the windowsill is than the room when the radiator below is fully on, in °C."
             }
           }
         }
@@ -72,11 +74,13 @@
         "description": "Weather in use: **{weather}**. Found on its device: {found}. PlantBrain uses the weather, the sun position and the outdoor sensors for all plants: light through each window, cold window panes, heating season and heat warnings.",
         "data": {
           "weather_entity": "Weather",
-          "sun_entity": "Sun"
+          "sun_entity": "Sun",
+          "clear_statistics": "Delete statistics of deleted plants"
         },
         "data_description": {
           "weather_entity": "Forecast for heat and frost warnings. A Deutscher Wetterdienst (DWD) weather entity is chosen first if installed.",
-          "sun_entity": "Sun position for the light at each window. Leave empty to calculate it from the home location."
+          "sun_entity": "Sun position for the light at each window. Leave empty to calculate it from the home location.",
+          "clear_statistics": "On: when you delete a plant, its long-term statistics (moisture, temperature, humidity, light and so on) are deleted too, and all PlantBrain statistics when you remove PlantBrain. Otherwise Home Assistant keeps them, and a new plant with the same name could continue the old history. Cannot be undone, except from a backup."
         },
         "sections": {
           "outdoor_sensors": {
@@ -118,7 +122,7 @@
             "data_description": {
               "window_transmission": "Share of daylight that passes the window. Double glazing about 70 %, triple glazing about 55 %.",
               "heating_limit": "Daily mean outdoor temperature below which the heating runs. Used where no thermostat is known.",
-              "radiator_offset": "Extra warmth at a plant on the windowsill above a radiator that is fully on."
+              "radiator_offset": "How much warmer the air at a plant on the windowsill is than the room when the radiator below is fully on, in °C."
             }
           }
         }
@@ -137,41 +141,15 @@
       },
       "step": {
         "user": {
-          "title": "Identify the plant",
-          "description": "Enter the botanical name as precisely as you know it. PlantBrain checks it in the GBIF plant name index and uses it to find the care data. The friendly name is what you see in Home Assistant; you can change it any time.",
+          "title": "Name the plant",
+          "description": "Enter the name as it is on the label or as you identified the plant. Nothing is checked online. PlantBrain uses the name to find the plant in its care guide: first the whole name, then genus and species, then the genus. Without an entry, the values of the watering group you choose apply. The friendly name is what you see in Home Assistant; you can change it any time.",
           "data": {
             "botanical_name": "Botanical name",
             "display_name": "Friendly name"
           },
           "data_description": {
-            "botanical_name": "Genus and species, like Barkeria skinneri. Cultivars in single quotes: Monstera deliciosa 'Thai Constellation'. Species unknown: Phalaenopsis hybrid.",
+            "botanical_name": "As on the label, like Aglaonema Crete Flame, Phalaenopsis hybrid or Echeveria pulidonis. Quotes and capital letters do not matter.",
             "display_name": "What you see in Home Assistant, like Orchid. Leave empty to use the common name from the care data or the botanical name."
-          }
-        },
-        "name_synonym": {
-          "title": "Newer name available",
-          "description": "**{entered}** is an older name (synonym). The accepted name is **{suggestion}** (family {family}). Care data is found under both names.",
-          "menu_options": {
-            "use_suggestion": "Use the accepted name",
-            "keep_name": "Keep my name",
-            "edit_name": "Edit the name"
-          }
-        },
-        "name_corrected": {
-          "title": "Check the spelling",
-          "description": "The plant name index found **{suggestion}** (family {family}) for **{entered}**.",
-          "menu_options": {
-            "use_suggestion": "Use the suggested name",
-            "keep_name": "Keep my name",
-            "edit_name": "Edit the name"
-          }
-        },
-        "name_unknown": {
-          "title": "Name not found",
-          "description": "**{entered}** was not found as a plant in the GBIF plant name index. Check the spelling, or keep the name if you are sure, like for a new hybrid.",
-          "menu_options": {
-            "keep_name": "Keep my name",
-            "edit_name": "Edit the name"
           }
         },
         "location": {
@@ -222,7 +200,7 @@
         },
         "pot": {
           "title": "Pot and care history",
-          "description": "Small pots and terracotta dry out faster. The dates are optional.",
+          "description": "Care guide entry for this plant: **{entry}**. With - there is no entry yet, and the watering group under Advanced applies. Small pots and terracotta dry out faster. The dates are optional.",
           "data": {
             "pot_diameter_cm": "Pot diameter",
             "pot_material": "Pot material",
@@ -244,12 +222,12 @@
               "data": {
                 "watering_group": "Watering group",
                 "strict_verification": "Verified values only",
-                "species": "Species file"
+                "species": "Care guide entry"
               },
               "data_description": {
-                "watering_group": "Only used when the species file has no verified watering group.",
-                "strict_verification": "On: only values where at least 2 independent sources agree, one of them a specialist source. Off: on disagreement the more cautious source value is used, marked as disputed.",
-                "species": "Found automatically from the botanical name. Choose a file only to override that."
+                "watering_group": "Only used when the care guide entry has no confirmed watering group, or when there is no entry.",
+                "strict_verification": "On: only values where at least 2 sources from different websites agree. Off: on disagreement the more cautious source value is used, marked as disputed.",
+                "species": "Found automatically from the botanical name. Choose an entry only to override that."
               }
             }
           }
@@ -266,13 +244,13 @@
         },
         "identity": {
           "title": "Name and species",
-          "description": "A new friendly name keeps all entity IDs, so automations keep working. Change the botanical name only to correct a wrong identification.",
+          "description": "Care guide entry now: **{entry}**. A new friendly name keeps all entity IDs, so automations keep working. A new botanical name looks up the care guide again.",
           "data": {
             "botanical_name": "Botanical name",
             "display_name": "Friendly name"
           },
           "data_description": {
-            "botanical_name": "Genus and species, like Barkeria skinneri. Cultivars in single quotes: Monstera deliciosa 'Thai Constellation'. Species unknown: Phalaenopsis hybrid.",
+            "botanical_name": "As on the label, like Aglaonema Crete Flame, Phalaenopsis hybrid or Echeveria pulidonis. Quotes and capital letters do not matter.",
             "display_name": "What you see in Home Assistant, like Orchid."
           }
         },
@@ -342,14 +320,14 @@
           "data": {
             "watering_group": "Watering group",
             "strict_verification": "Verified values only",
-            "species": "Species file",
+            "species": "Care guide entry",
             "pot_diameter_cm": "Pot diameter",
             "pot_material": "Pot material"
           },
           "data_description": {
-            "watering_group": "Only used when the species file has no verified watering group.",
-            "strict_verification": "On: only values where at least 2 independent sources agree, one of them a specialist source. Off: on disagreement the more cautious source value is used, marked as disputed.",
-            "species": "Found automatically from the botanical name. Choose a file only to override that.",
+            "watering_group": "Only used when the care guide entry has no confirmed watering group, or when there is no entry.",
+            "strict_verification": "On: only values where at least 2 sources from different websites agree. Off: on disagreement the more cautious source value is used, marked as disputed.",
+            "species": "Found automatically from the botanical name. Choose an entry only to override that.",
             "pot_diameter_cm": "Inner diameter at the top of the pot.",
             "pot_material": "Terracotta loses more water than plastic."
           }
@@ -357,11 +335,8 @@
       },
       "error": {
         "entity_not_found": "A selected entity does not exist.",
-        "name_format": "This is not a botanical name. Use genus and species, like Barkeria skinneri.",
-        "name_genus_only": "One word is not enough: add the species, like Phalaenopsis amabilis. A common name like Orchid does not identify a plant. If the species is unknown, use Phalaenopsis hybrid or the cultivar in single quotes.",
-        "name_unspecific": "Enter the species instead of sp. If it is unknown, use the genus and hybrid, like Phalaenopsis hybrid.",
-        "name_cultivar_quotes": "Write the species in lower case (Barkeria skinneri) and put cultivars in single quotes (Monstera deliciosa 'Thai Constellation').",
-        "name_exists": "Another plant already has this name."
+        "name_exists": "Another plant already has this name.",
+        "name_missing": "Enter the name of the plant."
       },
       "abort": {
         "reconfigure_successful": "The plant was changed.",
@@ -435,11 +410,11 @@
   "selector": {
     "watering_group": {
       "options": {
-        "moist": "Evenly moist",
-        "topdry": "Let the top soil dry",
-        "mostlydry": "Let mostly dry",
-        "succulent": "Succulent or cactus",
-        "orchid_bark": "Orchid in bark (soak)"
+        "moist": "Evenly moist – water when the top 1–2 cm are dry",
+        "topdry": "Let the top soil dry – water when the top 3 cm are dry",
+        "mostlydry": "Let mostly dry – water when about two thirds of the pot are dry",
+        "succulent": "Succulent or cactus – water when the whole pot is dry",
+        "orchid_bark": "Orchid in bark (soak) – water when the roots are silvery grey"
       }
     },
     "pot_material": {
@@ -486,10 +461,10 @@
     },
     "soil_state": {
       "options": {
-        "wet": "Still wet, not watered",
-        "moist": "Moist, watered anyway",
-        "dry": "Dry, watered",
-        "bone_dry": "Bone dry, watered"
+        "wet": "Still wet – not watered",
+        "still_moist": "Still moist – not watered",
+        "dry": "Dry – watered",
+        "bone_dry": "Dried out – watered"
       }
     },
     "health": {
@@ -554,12 +529,12 @@
         "name": "Daily light integral (7 days)"
       },
       "data_quality": {
-        "name": "Data quality",
+        "name": "Care profile",
         "state": {
-          "verified": "Verified",
+          "verified": "Confirmed",
           "disputed": "Disputed",
           "partial": "Partly defaults",
-          "no_species_data": "No species data"
+          "no_species_data": "Not in the care guide"
         }
       },
       "radiator_heat": {
@@ -580,8 +555,8 @@
       "outdoor_light": {
         "name": "Outdoor light"
       },
-      "heating_demand": {
-        "name": "Heating demand"
+      "estimated_heating_power": {
+        "name": "Estimated heating power"
       }
     },
     "binary_sensor": {
@@ -663,13 +638,13 @@
       "message": "The device {device_id} is not a PlantBrain plant."
     },
     "https_only": {
-      "message": "Species files are only downloaded over https."
+      "message": "Care guide entries are only downloaded over https."
     },
     "import_failed": {
-      "message": "Could not download the species file: {error}"
+      "message": "Could not download the care guide entry: {error}"
     },
     "invalid_species": {
-      "message": "The species file is invalid: {error}"
+      "message": "The care guide entry is invalid: {error}"
     }
   },
   "issues": {
@@ -683,7 +658,7 @@
     },
     "missing_room_entity": {
       "title": "PlantBrain: a sensor of {room} is missing",
-      "description": "The entity {entity} pinned for {room} no longer exists. Open PlantBrain, select the room, choose **Change room sensors**, and remove it."
+      "description": "These entities pinned for {room} no longer exist: {entity}. Open PlantBrain, select the room, choose **Change room sensors**, and remove them."
     },
     "confirm_location": {
       "title": "{plant} moved to {room}",
@@ -715,7 +690,7 @@
   "services": {
     "watered": {
       "name": "Watered",
-      "description": "Log watering. The soil feedback trains the model.",
+      "description": "Log watering or a soil check. The soil feedback trains the model.",
       "fields": {
         "device_id": {
           "name": "Plant",
@@ -723,7 +698,7 @@
         },
         "soil_state": {
           "name": "Soil was",
-          "description": "State of the soil before watering."
+          "description": "State of the soil at the check depth of the plant's watering group (for example the top 3 cm; for orchids in bark the roots). Still wet and still moist log a check without watering."
         }
       }
     },
@@ -805,18 +780,32 @@
         }
       }
     },
+    "get_care_guide": {
+      "name": "Get care guide",
+      "description": "Return the care guide of a plant: watering, feeding, temperature, humidity, light, repotting, toxicity, tips, problems and sources.",
+      "fields": {
+        "device_id": {
+          "name": "Plant",
+          "description": "The device of the plant."
+        },
+        "language": {
+          "name": "Language",
+          "description": "Language of the texts. Default: the language of Home Assistant."
+        }
+      }
+    },
     "reload_knowledge": {
-      "name": "Reload knowledge base",
-      "description": "Re-read the species files and reload all plants.",
+      "name": "Reload care guide",
+      "description": "Re-read the care guide entries and reload all plants.",
       "fields": {}
     },
     "import_species": {
-      "name": "Import species file",
-      "description": "Download a species file over https, check it and store it.",
+      "name": "Import care guide entry",
+      "description": "Download a care guide entry over https, check it and store it.",
       "fields": {
         "url": {
           "name": "URL",
-          "description": "https address of the species file (JSON)."
+          "description": "https address of the care guide entry (JSON)."
         }
       }
     }

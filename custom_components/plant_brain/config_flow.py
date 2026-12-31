@@ -3,7 +3,7 @@
 PlantBrain entry (once): global settings in its options (Configure):
     weather and sun, outdoor sensors, which devices may tell a room's climate, physics defaults
 Sub-entry "plant" (Add plant):
-    1 identify (botanical name + friendly name, checked online)
+    1 identify (botanical name as on the label + friendly name; free text, matched to the care guide)
     2 location (room, placement like "windowsill above a radiator", window direction, light)
     3 pot and care history
     Reconfigure: name and species | spot | repot | care settings
@@ -27,29 +27,23 @@ from homeassistant.util import dt as dt_util
 
 from .classify import DEFAULT_SOURCE_CLASSES, SOURCE_CLASSES
 from .const import (
-    CONF_AREA, CONF_BOTANICAL, CONF_CLOUD, CONF_COVER, CONF_DISPLAY_NAME, CONF_GROW_LIGHT, CONF_GROW_PPFD,
-    CONF_HEATING_LIMIT, CONF_HUMIDITY, CONF_ILLUMINANCE, CONF_IRRADIANCE, CONF_LIGHT_FACTOR,
-    CONF_LOCATION_AREA, CONF_OUT_HUMIDITY, CONF_OUT_TEMP, CONF_PLACEMENT, CONF_POT_DIAMETER,
-    CONF_POT_MATERIAL, CONF_PRECIP, CONF_RADIATOR_OFFSET, CONF_REPOT_DATE, CONF_ROOM_HEATING,
-    CONF_ROOM_HUMIDITY, CONF_ROOM_LUX, CONF_ROOM_TEMP, CONF_ROOM_WINDOWS, CONF_SOURCE_CLASSES, CONF_SPECIES,
-    CONF_STRICT, CONF_SUN, CONF_TAXON, CONF_TEMP, CONF_TRANSMISSION, CONF_WATERED, CONF_WATERING_GROUP,
-    CONF_WEATHER, CONF_WINDOW_DIRECTION, CARE_KEYS, DATE_KEYS, DEFAULT_HEATING_LIMIT,
-    DEFAULT_RADIATOR_OFFSET, DEFAULT_TRANSMISSION, DOMAIN, HUB_ENTITY_KEYS, LIGHT_KEYS, OUTDOOR_SENSOR_KEYS,
-    PLACEMENT_OPTIONS, PLANT_ENTITY_KEYS, PLANT_SENSOR_KEYS, POT_MATERIALS, ROOM_KEYS, SECTION_ADVANCED,
-    SECTION_DETECTION, SECTION_LIGHT, SECTION_OUTDOOR, SECTION_PHYSICS, SECTION_PLANT_SENSORS, SPOT_KEYS,
-    SUBENTRY_PLANT, SUBENTRY_ROOM, WINDOW_DIRECTIONS,
+    CARE_KEYS, CONF_AREA, CONF_BOTANICAL, CONF_CLEAR_STATISTICS, CONF_CLOUD, CONF_COVER, CONF_DISPLAY_NAME,
+    CONF_GROW_LIGHT, CONF_GROW_PPFD, CONF_HEATING_LIMIT, CONF_HUMIDITY, CONF_ILLUMINANCE, CONF_IRRADIANCE,
+    CONF_LIGHT_FACTOR, CONF_LOCATION_AREA, CONF_OUT_HUMIDITY, CONF_OUT_TEMP, CONF_PLACEMENT, CONF_POT_DIAMETER,
+    CONF_POT_MATERIAL, CONF_PRECIP, CONF_RADIATOR_OFFSET, CONF_REPOT_DATE, CONF_ROOM_HEATING, CONF_ROOM_HUMIDITY,
+    CONF_ROOM_LUX, CONF_ROOM_TEMP, CONF_ROOM_WINDOWS, CONF_SOURCE_CLASSES, CONF_SPECIES, CONF_STRICT, CONF_SUN,
+    CONF_TAXON, CONF_TEMP, CONF_TRANSMISSION, CONF_WATERED, CONF_WATERING_GROUP, CONF_WEATHER, CONF_WINDOW_DIRECTION,
+    DATE_KEYS, DEFAULT_CLEAR_STATISTICS, DEFAULT_HEATING_LIMIT, DEFAULT_RADIATOR_OFFSET, DEFAULT_TRANSMISSION, DOMAIN,
+    HUB_ENTITY_KEYS, LIGHT_KEYS, OUTDOOR_SENSOR_KEYS, PLACEMENT_OPTIONS, PLANT_ENTITY_KEYS, PLANT_SENSOR_KEYS,
+    POT_MATERIALS, ROOM_KEYS, SECTION_ADVANCED, SECTION_DETECTION, SECTION_LIGHT, SECTION_OUTDOOR, SECTION_PHYSICS,
+    SECTION_PLANT_SENSORS, SPOT_KEYS, SUBENTRY_PLANT, SUBENTRY_ROOM, WINDOW_DIRECTIONS,
 )
-from .knowledge_store import async_get_kb
+from .knowledge_store import async_get_kb, ui_language
 from .microclimate import DEFAULT_LIGHT_FACTOR
 from .model import GROUPS
-from .name_check import async_check_name
 from .outdoor import async_default_weather, async_weather_device_sensors
 from .rooms import async_detect_room
-from .taxonomy import BotanicalName, InvalidName, NameCheck, match_species, parse, try_parse
-
-# online check result -> confirmation menu
-CONFIRM_STEP = {"synonym": "name_synonym", "corrected": "name_corrected",
-                "not_found": "name_unknown", "higher_rank": "name_unknown", "ambiguous": "name_unknown"}
+from .names import clean, match_entry
 
 
 # ---------------------------------------------------------------- selectors and schemas
@@ -79,10 +73,6 @@ def _runtime(entry: ConfigEntry) -> Any:
     if entry.state is not ConfigEntryState.LOADED:
         return None
     return getattr(entry, "runtime_data", None)
-
-
-def _language(hass: HomeAssistant) -> str:
-    return (hass.config.language or "en").split("-")[0]
 
 
 def _flatten(user_input: dict[str, Any], *sections: str) -> dict[str, Any]:
@@ -132,10 +122,11 @@ def global_schema() -> vol.Schema:
             vol.Required(CONF_SOURCE_CLASSES, default=DEFAULT_SOURCE_CLASSES):
                 _select(SOURCE_CLASSES, CONF_SOURCE_CLASSES, multiple=True),
         }), {"collapsed": True}),
+        vol.Required(CONF_CLEAR_STATISTICS, default=DEFAULT_CLEAR_STATISTICS): sel.BooleanSelector(),
         vol.Required(SECTION_PHYSICS): section(vol.Schema({
             vol.Required(CONF_TRANSMISSION, default=DEFAULT_TRANSMISSION): _number(20, 95, 5, "%"),
             vol.Required(CONF_HEATING_LIMIT, default=DEFAULT_HEATING_LIMIT): _number(8, 20, 0.5, "°C"),
-            vol.Required(CONF_RADIATOR_OFFSET, default=DEFAULT_RADIATOR_OFFSET): _number(0, 15, 0.5, "K"),
+            vol.Required(CONF_RADIATOR_OFFSET, default=DEFAULT_RADIATOR_OFFSET): _number(0, 15, 0.5, "°C"),
         }), {"collapsed": True}),
     })
 
@@ -249,15 +240,18 @@ def _spot_values(user_input: dict[str, Any]) -> dict[str, Any]:
     return values
 
 
+def _entry_label(hass: HomeAssistant, raw: dict[str, Any] | None) -> str:
+    """Care guide entry as shown in forms: botanical name (common name)."""
+    if not raw:
+        return "-"
+    names = raw.get("common_names") or {}
+    common = names.get(ui_language(hass)) or names.get("en")
+    label = raw.get("botanical_name") or raw.get("id") or "-"
+    return f"{label} ({common})" if common else label
+
+
 def _species_options(hass: HomeAssistant, kb: dict[str, dict]) -> list[sel.SelectOptionDict]:
-    lang = _language(hass)
-    out = []
-    for sid, raw in sorted(kb.items()):
-        names = raw.get("common_names") or {}
-        common = names.get(lang) or names.get("en")
-        label = raw.get("botanical_name") or sid
-        out.append(sel.SelectOptionDict(value=sid, label=f"{label} ({common})" if common else label))
-    return out
+    return [sel.SelectOptionDict(value=sid, label=_entry_label(hass, raw)) for sid, raw in sorted(kb.items())]
 
 
 def pot_fields() -> dict[Any, Any]:
@@ -303,11 +297,9 @@ class PlantSubentryFlow(ConfigSubentryFlow):
 
     def __init__(self) -> None:
         super().__init__()
-        self._name: BotanicalName | None = None
-        self._check: NameCheck | None = None
+        self._name: str = ""
         self._display: str | None = None
         self._spot: dict[str, Any] = {}
-        self._reconfiguring = False
 
     # ---- helpers
     def _titles(self, exclude: str | None) -> set[str]:
@@ -321,74 +313,20 @@ class PlantSubentryFlow(ConfigSubentryFlow):
         return title
 
     def _validate_identity(self, user_input: dict[str, Any], exclude: str | None) -> dict[str, str]:
+        """The name is free text: it only has to be there. The friendly name must be unique."""
         errors: dict[str, str] = {}
-        try:
-            self._name = parse(user_input[CONF_BOTANICAL])
-        except InvalidName as err:
-            errors[CONF_BOTANICAL] = f"name_{err.reason}"
-        display = (user_input.get(CONF_DISPLAY_NAME) or "").strip()
+        self._name = clean(user_input.get(CONF_BOTANICAL))
+        if not self._name:
+            errors[CONF_BOTANICAL] = "name_missing"
+        display = clean(user_input.get(CONF_DISPLAY_NAME))
         if display and display.casefold() in self._titles(exclude):
             errors[CONF_DISPLAY_NAME] = "name_exists"
         self._display = display or None
         return errors
 
-    def _placeholders(self) -> dict[str, str]:
-        check = self._check or NameCheck("offline")
-        return {"entered": self._name.canonical if self._name else "-",
-                "suggestion": check.suggestion or "-", "family": check.family or "-"}
-
-    def _taxon(self) -> dict[str, Any]:
-        return (self._check or NameCheck("offline")).as_dict(dt_util.now().date().isoformat())
-
     def _coordinator(self) -> Any:
         runtime = _runtime(self._get_entry())
         return runtime.plants.get(self._get_reconfigure_subentry().subentry_id) if runtime else None
-
-    # ---- name check (shared by add and reconfigure)
-    async def _async_check_name(self) -> SubentryFlowResult:
-        assert self._name is not None
-        self._check = await async_check_name(self.hass, self._name)
-        if step := CONFIRM_STEP.get(self._check.status):
-            return await getattr(self, f"async_step_{step}")()
-        return await self._async_name_done()
-
-    def _menu(self, step_id: str, options: list[str]) -> SubentryFlowResult:
-        return self.async_show_menu(step_id=step_id, menu_options=options,
-                                    description_placeholders=self._placeholders())
-
-    async def async_step_name_synonym(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        return self._menu("name_synonym", ["use_suggestion", "keep_name", "edit_name"])
-
-    async def async_step_name_corrected(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        return self._menu("name_corrected", ["use_suggestion", "keep_name", "edit_name"])
-
-    async def async_step_name_unknown(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        return self._menu("name_unknown", ["keep_name", "edit_name"])
-
-    async def async_step_use_suggestion(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        check = self._check
-        if check and check.suggestion and (better := try_parse(check.suggestion)):
-            self._name = better
-            self._check = NameCheck("accepted", None, check.key, check.family, check.rank)
-        return await self._async_name_done()
-
-    async def async_step_keep_name(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        return await self._async_name_done()
-
-    async def async_step_edit_name(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        return await (self.async_step_identity() if self._reconfiguring else self.async_step_user())
-
-    async def _async_name_done(self) -> SubentryFlowResult:
-        if not self._reconfiguring:
-            return await self.async_step_location()
-        subentry = self._get_reconfigure_subentry()
-        data = dict(subentry.data)
-        if self._name is not None:
-            data[CONF_BOTANICAL] = self._name.canonical
-        if self._check is not None:
-            data[CONF_TAXON] = self._taxon()
-        return self.async_update_and_abort(self._get_entry(), subentry, title=self._display or subentry.title,
-                                           data=data)
 
     # ---- add a plant
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
@@ -396,7 +334,7 @@ class PlantSubentryFlow(ConfigSubentryFlow):
         if user_input is not None:
             errors = self._validate_identity(user_input, None)
             if not errors:
-                return await self._async_check_name()
+                return await self.async_step_location()
         return self.async_show_form(
             step_id="user", errors=errors, last_step=False,
             data_schema=self.add_suggested_values_to_schema(identity_schema(False), user_input or {}))
@@ -421,21 +359,22 @@ class PlantSubentryFlow(ConfigSubentryFlow):
             for key in DATE_KEYS:
                 if values.get(key):
                     values[key] = str(values[key])
-            data = {CONF_BOTANICAL: self._name.canonical if self._name else "", CONF_TAXON: self._taxon(),
-                    **self._spot, CONF_LOCATION_AREA: self._spot.get(CONF_AREA), **values}
+            data = {CONF_BOTANICAL: self._name, **self._spot, CONF_LOCATION_AREA: self._spot.get(CONF_AREA),
+                    **values}
             return self.async_create_entry(title=self._display or self._default_title(kb), data=data)
-        return self.async_show_form(step_id="pot", data_schema=pot_schema(self.hass, kb))
+        sid, _ = match_entry(kb, self._name)
+        return self.async_show_form(
+            step_id="pot", data_schema=pot_schema(self.hass, kb),
+            description_placeholders={"entry": _entry_label(self.hass, kb.get(sid) if sid else None)})
 
     def _default_title(self, kb: dict[str, dict]) -> str:
-        """Common name in the user's language if a species file knows it, else the botanical name."""
-        accepted = self._check.suggestion if self._check and self._check.status == "synonym" else None
-        sid, _ = match_species(kb, self._name, accepted)
-        common = ((kb.get(sid) or {}).get("common_names") or {}).get(_language(self.hass)) if sid else None
-        return self._unique_title(common or (self._name.canonical if self._name else "Plant"))
+        """Common name in the user's language if the care guide knows it, else the name as entered."""
+        sid, _ = match_entry(kb, self._name)
+        common = ((kb.get(sid) or {}).get("common_names") or {}).get(ui_language(self.hass)) if sid else None
+        return self._unique_title(common or self._name or "Plant")
 
     # ---- change a plant
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        self._reconfiguring = True
         subentry = self._get_reconfigure_subentry()
         return self.async_show_menu(
             step_id="reconfigure", menu_options=["identity", "spot", "repot", "care"],
@@ -445,18 +384,21 @@ class PlantSubentryFlow(ConfigSubentryFlow):
     async def async_step_identity(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         errors: dict[str, str] = {}
         subentry = self._get_reconfigure_subentry()
-        current = subentry.data.get(CONF_BOTANICAL, "")
+        kb = await async_get_kb(self.hass)
         if user_input is not None:
             errors = self._validate_identity(user_input, subentry.subentry_id)
             if not errors:
-                if self._name == try_parse(current):      # same plant, only a new friendly name
-                    self._check = None
-                    return await self._async_name_done()
-                return await self._async_check_name()
-        suggested = user_input or {CONF_BOTANICAL: current, CONF_DISPLAY_NAME: subentry.title}
+                data = {k: v for k, v in subentry.data.items() if k != CONF_TAXON}   # 0.4 name check result
+                data[CONF_BOTANICAL] = self._name
+                return self.async_update_and_abort(self._get_entry(), subentry,
+                                                   title=self._display or subentry.title, data=data)
+        suggested = user_input or {CONF_BOTANICAL: subentry.data.get(CONF_BOTANICAL, ""),
+                                   CONF_DISPLAY_NAME: subentry.title}
+        sid, _ = match_entry(kb, subentry.data.get(CONF_BOTANICAL), subentry.data.get(CONF_SPECIES))
         return self.async_show_form(
             step_id="identity", errors=errors,
-            data_schema=self.add_suggested_values_to_schema(identity_schema(True), suggested))
+            data_schema=self.add_suggested_values_to_schema(identity_schema(True), suggested),
+            description_placeholders={"entry": _entry_label(self.hass, kb.get(sid) if sid else None)})
 
     async def async_step_spot(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Spot details; the room itself is the area of the plant device."""
@@ -533,9 +475,8 @@ class RoomSubentryFlow(ConfigSubentryFlow):
     def _detected(self, area_id: str) -> dict[str, Any]:
         entry = self._get_entry()
         runtime = _runtime(entry)
-        classes = runtime.source_classes if runtime else entry.options.get("source_classes")
-        return async_detect_room(self.hass, area_id, list(classes or []) or ["multisensor", "thermostat",
-                                                                            "climate_sensor"])
+        classes = runtime.source_classes if runtime else entry.options.get(CONF_SOURCE_CLASSES)
+        return async_detect_room(self.hass, area_id, list(classes or DEFAULT_SOURCE_CLASSES))
 
     def _placeholders(self, area_id: str, found: dict[str, Any]) -> dict[str, str]:
         devices = found.get("devices", {})

@@ -17,6 +17,11 @@ from .knowledge import InvalidSpecies, load_species_files, validate_species
 KB_KEY: HassKey[dict[str, dict]] = HassKey(f"{DOMAIN}_kb")
 
 
+def ui_language(hass: HomeAssistant) -> str:
+    """Language of Home Assistant without the region, like "de"."""
+    return (hass.config.language or "en").split("-")[0]
+
+
 def species_dir(hass: HomeAssistant) -> Path:
     return Path(hass.config.path(DOMAIN, "species"))
 
@@ -36,7 +41,11 @@ async def async_import_species(hass: HomeAssistant, url: str) -> str:
     try:
         async with session.get(url, timeout=aiohttp.ClientTimeout(total=20)) as resp:
             resp.raise_for_status()
-            raw = await resp.content.read(SPECIES_MAX_BYTES + 1)
+            raw = b""
+            async for chunk in resp.content.iter_chunked(SPECIES_MAX_BYTES):   # read(n) may return less
+                raw += chunk
+                if len(raw) > SPECIES_MAX_BYTES:
+                    break
     except (aiohttp.ClientError, TimeoutError) as err:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="import_failed",
                                  translation_placeholders={"error": str(err)}) from err

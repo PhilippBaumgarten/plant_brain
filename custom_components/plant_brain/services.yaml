@@ -8,7 +8,7 @@ watered:
     soil_state:
       selector:
         select:
-          options: [wet, moist, dry, bone_dry]
+          options: [wet, still_moist, dry, bone_dry]
           translation_key: soil_state
 mark_fertilized:
   fields:
@@ -84,6 +84,17 @@ set_health:
         select:
           options: [healthy, stressed, sick, resting]
           translation_key: health
+get_care_guide:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: plant_brain
+    language:
+      selector:
+        select:
+          options: [de, en]
 reload_knowledge:
 import_species:
   fields:

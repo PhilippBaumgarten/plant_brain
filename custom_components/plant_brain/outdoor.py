@@ -2,7 +2,7 @@
 
 One snapshot every few minutes for the whole home: outdoor temperature and humidity,
 sun position, global irradiance (measured, or clear sky x cloud cover), forecast
-extremes, rain and the estimated heating demand. Sensors of the weather device (like
+extremes, rain and the estimated heating power. Sensors of the weather device (like
 the DWD "Sun irradiance" and "Cloud coverage" sensors) are found automatically.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ from homeassistant.util.unit_conversion import TemperatureConverter
 from . import solar
 from .const import (
     CONF_CLOUD, CONF_HEATING_LIMIT, CONF_IRRADIANCE, CONF_OUT_HUMIDITY, CONF_OUT_TEMP, CONF_PRECIP, CONF_SUN,
-    CONF_WEATHER, DEFAULT_HEATING_LIMIT, FORECAST_CACHE_MINUTES, OUTDOOR_CACHE_MINUTES,
+    CONF_WEATHER, DEFAULT_HEATING_LIMIT, FORECAST_CACHE_MINUTES, HUB_ENTITY_KEYS, OUTDOOR_CACHE_MINUTES,
 )
 from .microclimate import heating_from_outdoor
 
@@ -123,8 +123,7 @@ class OutdoorContext:
 
     def configured_entities(self) -> dict[str, str]:
         """Entities the user chose explicitly (checked for existence)."""
-        return {k: v for k in (CONF_WEATHER, CONF_SUN, CONF_OUT_TEMP, CONF_OUT_HUMIDITY, CONF_IRRADIANCE,
-                               CONF_CLOUD, CONF_PRECIP) if (v := self.options.get(k))}
+        return {k: v for k in HUB_ENTITY_KEYS if (v := self.options.get(k))}
 
     # ---------------------------------------------------------------- readers
     def _num(self, entity_id: str | None) -> tuple[float | None, str | None]:

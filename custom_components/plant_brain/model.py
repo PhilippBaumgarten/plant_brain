@@ -1,7 +1,7 @@
 """Pure-Python plant model (no Home Assistant imports, unit-testable).
 
 All coefficients are START VALUES. The per-plant learning factor k calibrates
-the model through user feedback ("soil was wet/moist/dry/bone dry").
+the model through user feedback (soil still wet / still moist / dry / dried out).
 """
 from __future__ import annotations
 
@@ -80,11 +80,15 @@ def drain_pct_per_hour(
 
 
 def observed_level(group: str, soil_state: str) -> float:
-    """Translate the user's tactile feedback into a moisture estimate."""
+    """Translate the user's check at the depth of the watering group into a moisture estimate.
+
+    dry is the watering threshold; still moist waits about two days (check again in one or two days),
+    still wet much longer; dried out is past the threshold.
+    """
     t = GROUPS[group].threshold_pct
     return {
         "wet": min(95.0, t + 40),
-        "moist": min(90.0, t + 15),
+        "still_moist": min(90.0, t + 15),
         "dry": t,
         "bone_dry": max(0.0, t - 20),
     }[soil_state]

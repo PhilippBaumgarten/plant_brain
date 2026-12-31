@@ -3,19 +3,22 @@
   "botanical_name": "Phalaenopsis",
   "rank": "genus",
   "synonyms": [],
+  "aliases": [
+    "Schmetterlingsorchidee",
+    "Moth orchid"
+  ],
   "common_names": {
     "de": "Schmetterlingsorchidee",
     "en": "Moth orchid"
   },
-  "reviewed": "2026-12-28",
-  "approved_by": "",
+  "reviewed": "2026-12-31",
+  "approved_by": "Philipp Baumgarten",
   "care": {
     "watering_group": {
       "evidence": [
         {
           "source": 1,
-          "value": "orchid_bark",
-          "quote_short": "not watered again until nearly dry"
+          "value": "orchid_bark"
         },
         {
           "source": 2,
@@ -26,11 +29,15 @@
           "value": "orchid_bark"
         },
         {
-          "source": 4,
+          "source": 5,
           "value": "orchid_bark"
         },
         {
-          "source": 5,
+          "source": 7,
+          "value": "orchid_bark"
+        },
+        {
+          "source": 8,
           "value": "orchid_bark"
         }
       ]
@@ -38,7 +45,19 @@
     "growth_months": {
       "evidence": [
         {
-          "source": 5,
+          "source": 8,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "source": 7,
           "value": [
             3,
             4,
@@ -48,8 +67,7 @@
             8,
             9,
             10
-          ],
-          "quote_short": "Wachstumszeit von März bis Oktober alle 2 bis 4 Wochen"
+          ]
         }
       ]
     },
@@ -60,22 +78,28 @@
           "value": 14
         },
         {
-          "source": 2,
-          "value": 7
-        },
-        {
-          "source": 4,
+          "source": 3,
           "value": [
             7,
             14
-          ],
-          "quote_short": "twice monthly at half strength or weekly at quarter strength"
+          ]
         },
         {
           "source": 5,
+          "value": 7
+        },
+        {
+          "source": 7,
           "value": [
             14,
             28
+          ]
+        },
+        {
+          "source": 8,
+          "value": [
+            14,
+            21
           ]
         }
       ]
@@ -83,8 +107,18 @@
     "winter_fertilize_interval_days": {
       "evidence": [
         {
-          "source": 1,
-          "value": 14
+          "source": 7,
+          "value": [
+            14,
+            28
+          ]
+        },
+        {
+          "source": 8,
+          "value": [
+            28,
+            42
+          ]
         }
       ]
     },
@@ -110,7 +144,14 @@
           "value": 2
         },
         {
-          "source": 5,
+          "source": 7,
+          "value": [
+            2,
+            3
+          ]
+        },
+        {
+          "source": 8,
           "value": [
             2,
             3
@@ -129,21 +170,24 @@
           ]
         },
         {
-          "source": 2,
+          "source": 7,
           "value": [
             3,
             4,
-            5,
-            6,
-            7,
-            8
+            5
           ]
         },
         {
-          "source": 3,
+          "source": 8,
           "value": [
-            1,
-            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "source": 4,
+          "value": [
             3,
             4,
             5,
@@ -151,18 +195,7 @@
             7,
             8,
             9,
-            10,
-            11,
-            12
-          ],
-          "quote_short": "can be re-potted at any time of year"
-        },
-        {
-          "source": 5,
-          "value": [
-            3,
-            4,
-            5
+            10
           ]
         }
       ]
@@ -171,19 +204,23 @@
       "evidence": [
         {
           "source": 1,
-          "value": 15.6
+          "value": 16
         },
         {
           "source": 2,
-          "value": 10
-        },
-        {
-          "source": 3,
           "value": 16
         },
         {
           "source": 5,
+          "value": 16
+        },
+        {
+          "source": 7,
           "value": 15
+        },
+        {
+          "source": 8,
+          "value": 16
         }
       ]
     },
@@ -192,16 +229,16 @@
         {
           "source": 1,
           "value": [
-            32.2,
+            32,
             35
           ]
         },
         {
-          "source": 2,
-          "value": 35
+          "source": 5,
+          "value": 32
         },
         {
-          "source": 3,
+          "source": 2,
           "value": 30
         }
       ]
@@ -213,9 +250,204 @@
           "value": 50
         },
         {
+          "source": 8,
+          "value": 50
+        }
+      ]
+    },
+    "temp_opt_min_c": {
+      "evidence": [
+        {
           "source": 2,
-          "value": 50,
-          "quote_short": "Tropical orchids prefer humidity of 50% or higher."
+          "value": 19
+        },
+        {
+          "source": 7,
+          "value": 18
+        },
+        {
+          "source": 8,
+          "value": 20
+        },
+        {
+          "source": 1,
+          "value": 24
+        }
+      ]
+    },
+    "temp_opt_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 29
+        },
+        {
+          "source": 2,
+          "value": 30
+        },
+        {
+          "source": 7,
+          "value": 25
+        },
+        {
+          "source": 8,
+          "value": 25
+        }
+      ]
+    },
+    "humidity_opt_min_pct": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 50
+        },
+        {
+          "source": 8,
+          "value": 50
+        }
+      ]
+    },
+    "humidity_opt_max_pct": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 80
+        },
+        {
+          "source": 8,
+          "value": 60
+        }
+      ]
+    }
+  },
+  "toxicity": {
+    "cats": "non_toxic",
+    "dogs": "non_toxic",
+    "horses": "non_toxic",
+    "humans": "unknown",
+    "sources": [
+      6,
+      3
+    ]
+  },
+  "guide": {
+    "de": {
+      "summary": "Die Schmetterlingsorchidee wächst in der Natur auf Bäumen; ihre Wurzeln brauchen Luft. Sie steht in grober Rinde statt Erde, wird getaucht statt gegossen und blüht oft monatelang. Kühlere Nächte im Herbst regen neue Blütenrispen an.",
+      "watering": "Gießen, wenn die Wurzeln im durchsichtigen Topf silbrig-grau sind und die Rinde fast trocken ist; grüne Wurzeln heißen: noch genug Wasser. Am besten vormittags den Innentopf 10–15 Minuten in zimmerwarmes Wasser tauchen oder Wasser durchlaufen lassen, dann gut abtropfen lassen. Im Übertopf darf kein Wasser stehen bleiben. Kein Wasser in die Blattachseln und ins Herz, sonst fault es. Weiches Wasser (Regenwasser oder kalkarm) ist ideal; keine Eiswürfel. Im Sommer etwa wöchentlich, im Winter alle 10–14 Tage. Nie ganz austrocknen lassen.",
+      "fertilizing": "Von März bis September etwa alle 2 Wochen mit Orchideendünger in schwacher Dosis (ein Viertel bis die Hälfte der Angabe), direkt nach dem Gießen oder ins Tauchwasser. Etwa jedes vierte Mal nur klares Wasser geben, damit sich keine Salze anreichern. Von Oktober bis Februar nur alle 4 Wochen oder pausieren; nach dem Umtopfen 4 Wochen nicht düngen.",
+      "temperature": "Tagsüber sind etwa 19–27 °C ideal, bis etwa 30 °C geht es gut. Nachts nicht unter 16 °C – darunter warnt PlantBrain. Gleichmäßige Temperaturen helfen gegen Knospenabwurf: nicht über die Heizung, nicht in die Zugluft. Für neue Blüten im Herbst 4–6 Wochen lang Nächte etwa 5 °C kühler als der Tag (etwa 15–18 °C); dabei kann PlantBrain kurz eine Kältewarnung zeigen. Moderne Mini-Hybriden blühen oft auch ohne diese Abkühlung.",
+      "humidity": "Am liebsten 50–70 % Luftfeuchte; trockene Heizungsluft lässt Knospen fallen und fördert Spinnmilben. PlantBrain warnt unter 50 %. Hilfreich: eine Schale mit Blähton und Wasser unter dem Topf (der Topf steht nicht im Wasser) und morgens die Luftwurzeln leicht besprühen, damit sie bis zum Abend trocknen. Für Luftbewegung sorgen.",
+      "light": "Hell, aber ohne direkte Mittags- und Sommersonne: Ideal ist ein Ost- oder Westfenster. Am Südfenster nur mit Vorhang oder 1–2 m vom Fenster entfernt; im Winter darf sie dort direkt stehen. Zu viel Licht zeigt sich an gelblichen oder rötlichen Blättern und Brandflecken, zu wenig an sehr dunkelgrünen Blättern und fehlenden Blüten.",
+      "repotting": "Etwa alle 2–3 Jahre nach der Blüte im Frühjahr (März bis Mai) umtopfen, nie während der Blüte. Nur grobe Orchideenrinde verwenden, nie Blumenerde, und einen durchsichtigen Topf mit Löchern, nur so groß wie der Wurzelballen. Dabei braune, hohle oder matschige Wurzeln abschneiden; gesunde Luftwurzeln weder abschneiden noch eingraben.",
+      "toxicity": "Ungiftig für Katzen, Hunde und Pferde (ASPCA). Für Menschen gibt es keine Angaben von Fachstellen; ein Ratgeber nennt sie ungiftig. Magenbeschwerden kommen eher von Düngerresten.",
+      "propagation": "Über Kindel (Keikis), die sich am Blütenstiel oder an der Basis bilden. Erst abtrennen, wenn sie mindestens 3 Wurzeln mit 3–5 cm Länge und 2–3 Blätter haben, meist nach 6–12 Monaten. In einen kleinen durchsichtigen Topf mit feiner Rinde setzen und etwas feuchter halten. Aussaat gelingt nur im Labor.",
+      "tips": [
+        "Nach der Blüte: Ist der Stiel noch grün, ihn knapp über dem 2. oder 3. Knoten abschneiden – dort treibt oft nach 8–12 Wochen eine neue Rispe. Braune Stiele ganz entfernen.",
+        "Luftwurzeln sind gesund: nicht abschneiden und nicht eingraben.",
+        "Die Blätter alle paar Wochen mit einem feuchten Tuch abwischen.",
+        "Pflanzen mit Knospen nicht umstellen und nicht neben Obst stellen: Das Reifegas Ethylen lässt Knospen fallen.",
+        "Gefärbte, etwa blaue Orchideen blühen beim nächsten Mal in ihrer natürlichen Farbe, meist weiß."
+      ],
+      "problems": [
+        {
+          "symptom": "Blätter schlaff und runzelig",
+          "cause": "Zu trocken – oder die Wurzeln sind verfault und können kein Wasser mehr aufnehmen",
+          "fix": "Wurzeln prüfen: feste, silbrige Wurzeln gründlicher tauchen; matschige abschneiden und in frische Rinde umtopfen."
+        },
+        {
+          "symptom": "Mehrere Blätter werden gelb und weich",
+          "cause": "Zu viel Wasser, Staunässe im Übertopf",
+          "fix": "Übertopf leeren, abtrocknen lassen, Wurzeln prüfen, seltener gießen. Ein einzelnes unteres gelbes Blatt ist normale Alterung."
+        },
+        {
+          "symptom": "Knospen vertrocknen und fallen ab",
+          "cause": "Temperaturschwankungen, trockene Luft, Zugluft, Standortwechsel, Obst",
+          "fix": "Ruhig, gleichmäßig warm und luftfeucht stellen und nicht bewegen."
+        },
+        {
+          "symptom": "Braune, matschige oder hohle Wurzeln",
+          "cause": "Zersetzte Rinde, zu viel Wasser, zu großer Topf",
+          "fix": "Tote Wurzeln abschneiden, in frische Rinde und einen passenden Topf setzen, seltener gießen."
+        },
+        {
+          "symptom": "Glasige, sich ausbreitende Flecken, faules Herz, oft übler Geruch",
+          "cause": "Wasser im Herz, Bakterienfäule",
+          "fix": "Morgens gießen und das Herz trocken halten, isolieren, kleine Stellen mit sauberer Klinge ausschneiden; stark befallene Pflanzen entsorgen."
+        },
+        {
+          "symptom": "Weiße Wattebäusche in den Blattachseln, braune Höcker, klebrige Blätter",
+          "cause": "Woll- oder Schildläuse",
+          "fix": "Mit Alkohol (70 %) abtupfen, bei starkem Befall Seifen- oder Ölspray; isolieren."
+        },
+        {
+          "symptom": "Brandflecken, gelbliche oder rötliche Blätter",
+          "cause": "Zu viel direkte Sonne",
+          "fix": "Hell, aber ohne direkte Sommersonne stellen."
+        },
+        {
+          "symptom": "Gesunde Pflanze, aber keine Blüten",
+          "cause": "Zu wenig Licht oder keine kühleren Nächte",
+          "fix": "Heller stellen und im Herbst 4–6 Wochen lang Nächte etwa 5 °C kühler."
+        }
+      ]
+    },
+    "en": {
+      "summary": "In nature the moth orchid grows on trees, and its roots need air. It grows in coarse bark instead of soil, is soaked rather than watered and often flowers for months. Cooler nights in autumn trigger new flower spikes.",
+      "watering": "Water when the roots in the clear pot look silvery grey and the bark is almost dry; green roots mean there is still enough water. Ideally in the morning, soak the inner pot for 10–15 minutes in room-temperature water or let water run through, then drain well. No water may stay in the outer pot. Keep water out of the leaf axils and the crown, or it rots. Soft water (rainwater or low in lime) is ideal; no ice cubes. In summer about weekly, in winter every 10–14 days. Never let it dry out completely.",
+      "fertilizing": "From March to September about every 2 weeks with orchid fertiliser at weak strength (a quarter to half of the label dose), right after watering or in the soaking water. About every fourth time use plain water so salts do not build up. From October to February only every 4 weeks or pause; no feeding for 4 weeks after repotting.",
+      "temperature": "About 19–27 °C is ideal during the day, up to about 30 °C is fine. Not below 16 °C at night: PlantBrain warns below that. Steady temperatures prevent bud drop: not above a radiator, not in a draught. To trigger new flowers, give it 4–6 weeks of nights about 5 °C cooler than the day in autumn (about 15–18 °C); PlantBrain may briefly show a cold warning then. Modern mini hybrids often flower without this cooling.",
+      "humidity": "Best at 50–70 % humidity; dry heating air makes buds drop and favours spider mites. PlantBrain warns below 50 %. It helps to stand the pot on a tray of clay pebbles and water (the pot itself out of the water) and to mist the aerial roots lightly in the morning so they dry by evening. Keep the air moving.",
+      "light": "Bright, but no direct midday or summer sun: an east or west window is ideal. At a south window only behind a curtain or 1–2 m back; in winter it may stand there directly. Too much light shows as yellowish or reddish leaves and scorch marks, too little as very dark green leaves and no flowers.",
+      "repotting": "Repot about every 2–3 years after flowering in spring (March to May), never while it flowers. Use only coarse orchid bark, never potting soil, and a clear pot with holes, just big enough for the roots. Cut off brown, hollow or mushy roots; neither cut off nor bury healthy aerial roots.",
+      "toxicity": "Non-toxic to cats, dogs and horses (ASPCA). Expert bodies give no information for people; one guide calls it non-toxic. Stomach upsets tend to come from fertiliser residue.",
+      "propagation": "From keikis, the plantlets that form on the flower stalk or at the base. Separate them only when they have at least 3 roots of 3–5 cm and 2–3 leaves, usually after 6–12 months. Pot them in a small clear pot with fine bark and keep them slightly moister. Growing from seed only works in a lab.",
+      "tips": [
+        "After flowering: if the stalk is still green, cut it just above the 2nd or 3rd node; a new spike often grows there after 8–12 weeks. Remove brown stalks completely.",
+        "Aerial roots are healthy: do not cut them off or bury them.",
+        "Wipe the leaves with a damp cloth every few weeks.",
+        "Do not move plants with buds and keep them away from fruit: the ripening gas ethylene makes buds drop.",
+        "Dyed orchids, for example blue ones, flower in their natural colour next time, usually white."
+      ],
+      "problems": [
+        {
+          "symptom": "Limp, wrinkled leaves",
+          "cause": "Too dry, or the roots have rotted and cannot take up water",
+          "fix": "Check the roots: soak firm, silvery roots more thoroughly; cut off mushy ones and repot in fresh bark."
+        },
+        {
+          "symptom": "Several leaves turn yellow and soft",
+          "cause": "Too much water, water standing in the outer pot",
+          "fix": "Empty the outer pot, let it dry, check the roots, water less often. A single yellow lower leaf is normal ageing."
+        },
+        {
+          "symptom": "Buds shrivel and drop",
+          "cause": "Temperature swings, dry air, draughts, moving the plant, fruit nearby",
+          "fix": "Keep it in a calm spot with steady warmth and humidity, and do not move it."
+        },
+        {
+          "symptom": "Brown, mushy or hollow roots",
+          "cause": "Decomposed bark, too much water, too large a pot",
+          "fix": "Cut off dead roots, repot in fresh bark and a fitting pot, water less often."
+        },
+        {
+          "symptom": "Glassy, spreading patches, rotten crown, often a foul smell",
+          "cause": "Water in the crown, bacterial rot",
+          "fix": "Water in the morning and keep the crown dry, isolate, cut out small spots with a clean blade; throw away badly affected plants."
+        },
+        {
+          "symptom": "White cottony tufts in the leaf axils, brown bumps, sticky leaves",
+          "cause": "Mealybugs or scale",
+          "fix": "Dab with alcohol (70 %), use a soap or oil spray for heavy infestations; isolate."
+        },
+        {
+          "symptom": "Scorch marks, yellowish or reddish leaves",
+          "cause": "Too much direct sun",
+          "fix": "Keep it bright but out of direct summer sun."
+        },
+        {
+          "symptom": "Healthy plant, but no flowers",
+          "cause": "Too little light or no cooler nights",
+          "fix": "Move it somewhere brighter and give it 4–6 weeks of nights about 5 °C cooler in autumn."
         }
       ]
     }
@@ -226,35 +458,56 @@
       "tier": 2,
       "title": "Phalaenopsis Culture Sheet - American Orchid Society",
       "url": "https://www.aos.org/orchid-care/care-sheets/phalaenopsis-culture-sheet",
-      "retrieved": "2026-12-28"
+      "retrieved": "2026-12-31"
     },
     {
       "id": 2,
       "tier": 1,
-      "title": "Phalaenopsis (Moth Orchid) - Visual Guide, Missouri Botanical Garden",
-      "url": "https://www.missouribotanicalgarden.org/gardens-gardening/your-garden/help-for-the-home-gardener/advice-tips-resources/visual-guides/phalaenopsis",
-      "retrieved": "2026-12-28"
+      "title": "How to grow Phalaenopsis (moth orchids) - RHS Growing Guide",
+      "url": "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
+      "retrieved": "2026-12-31"
     },
     {
       "id": 3,
       "tier": 1,
-      "title": "How to grow Phalaenopsis (moth orchids) / RHS Growing Guide",
-      "url": "https://www.rhs.org.uk/plants/phalaenopsis/growing-guide",
-      "retrieved": "2026-12-28"
+      "title": "Phalaenopsis - North Carolina Extension Gardener Plant Toolbox",
+      "url": "https://plants.ces.ncsu.edu/plants/phalaenopsis/",
+      "retrieved": "2026-12-31"
     },
     {
       "id": 4,
       "tier": 1,
-      "title": "Phalaenopsis - North Carolina Extension Gardener Plant Toolbox (NC State Extension)",
-      "url": "https://plants.ces.ncsu.edu/plants/phalaenopsis/",
-      "retrieved": "2026-12-28"
+      "title": "Repotting Phalaenopsis (Moth) & Other Monopodial Orchids - Missouri Botanical Garden",
+      "url": "https://www.missouribotanicalgarden.org/gardens-gardening/your-garden/help-for-the-home-gardener/advice-tips-resources/visual-guides/repotting-phalaenopsis-and-other-monopodial-orchid",
+      "retrieved": "2026-12-31"
     },
     {
       "id": 5,
+      "tier": 1,
+      "title": "Orchids: Problems (Kemper Center factsheet) - Missouri Botanical Garden",
+      "url": "https://www.missouribotanicalgarden.org/portals/0/gardening/gardening%20help/factsheets/orchid%20problems34.pdf",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 6,
+      "tier": 2,
+      "title": "Toxic and Non-toxic Plants: Phalaenopsis Orchid - ASPCA",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/phalaenopsis-orchid",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 7,
       "tier": 3,
       "title": "Orchideen richtig pflegen: Der Ratgeber für Phalaenopsis - garten.at",
       "url": "https://garten.at/zimmerpflanzen/orchideen-pflegen/",
-      "retrieved": "2026-12-28"
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 8,
+      "tier": 3,
+      "title": "Schmetterlingsorchidee (Phalaenopsis) - Pflanzenlexikon - mein-gartenwissen.de",
+      "url": "https://mein-gartenwissen.de/pflanzenlexikon/schmetterlingsorchidee/",
+      "retrieved": "2026-12-31"
     }
   ]
 }

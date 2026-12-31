@@ -145,8 +145,6 @@ for flow, (cls_name, tr) in FLOWS.items():
             ic = icons.get(flow)
             if sec not in ((ic or {}).get("step", {}).get(step_id, {}).get("sections", {})):
                 errors.append(f"{flow}.{step_id}: section {sec} has no icon")
-if "config_subentries" in icons:
-    errors.append("icons.json: hassfest does not allow 'config_subentries'")
     used = set(re.findall(r'step_id="([a-z_]+)"', body)) | set(re.findall(r'_menu\("([a-z_]+)"', body))
     for s in used - set(tr["step"]):
         errors.append(f"{flow}: step {s} has no translation")
@@ -164,10 +162,10 @@ if "config_subentries" in icons:
             errors.append(f"{flow}: entry_type/initiate_flow.user missing")
         if "async_step_reconfigure" in methods and "reconfigure" not in tr.get("initiate_flow", {}):
             errors.append(f"{flow}: initiate_flow.reconfigure missing")
-if "name_" in flow_src:
-    for r in set(re.findall(r'InvalidName\("([a-z_]+)"\)', (R / "taxonomy.py").read_text())):
-        if f"name_{r}" not in en["config_subentries"]["plant"]["error"]:
-            errors.append(f"error name_{r} untranslated")
+if "config_subentries" in icons:
+    errors.append("icons.json: hassfest does not allow 'config_subentries'")
+if (R / "taxonomy.py").exists() or (R / "name_check.py").exists() or "gbif" in src.lower():
+    errors.append("the online name check was removed in 0.5.0: no GBIF code")
 field_consts = set(re.findall(r'vol\.(?:Required|Optional)\(((?:CONF_[A-Z_]+)|DATE_KEYS\[\d\])', flow_src))
 field_consts |= {k for k in re.findall(r'(CONF_ROOM_[A-Z_]+):', flow_src)}
 for c in field_consts:
@@ -219,6 +217,71 @@ for p in R.glob("*.py"):
         if methods & {"async_added_to_hass", "async_will_remove_from_hass"} and "async_entity_id_changed" not in methods:
             errors.append(f"{p.name}:{cls.name} lacks async_entity_id_changed (in-place entity ID change)")
 
+# renamed hub sensors: new key exists, old key is gone, new slugs match the translated names
+def _slug(text: str) -> str:
+    """Like homeassistant.util.slugify for the names used here."""
+    import unicodedata
+    text = unicodedata.normalize("NFKD", text.replace("\u00df", "ss")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+
+
+_renamed = next(ast.literal_eval(n.value) for n in ast.walk(ast.parse((R / "const.py").read_text()))
+                if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "RENAMED_HUB_SENSORS")
+for old_key, (new_key, names) in _renamed.items():
+    if new_key not in ent_keys["sensor"] or old_key in ent_keys["sensor"] | set(en["entity"]["sensor"]):
+        errors.append(f"renamed sensor {old_key} -> {new_key}: keys out of date")
+    elif set(names.values()) != {_slug(en["entity"]["sensor"][new_key]["name"]), _slug(de["entity"]["sensor"][new_key]["name"])}:
+        errors.append(f"renamed sensor {new_key}: new entity ID slugs differ from the translated names")
+
+# soil feedback: one list of states for the action, the translations, the model and the blueprint
+_ct = ast.parse((R / "const.py").read_text())
+_cv = {n.target.id: n.value for n in ast.walk(_ct) if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)}
+soil_states = ast.literal_eval(_cv["SOIL_STATES"])
+not_watered = set(ast.literal_eval(_cv["SOIL_NOT_WATERED"].args[0]))
+if svcs["watered"]["fields"]["soil_state"]["selector"]["select"]["options"] != soil_states:
+    errors.append("services.yaml: soil_state options differ from SOIL_STATES")
+if not not_watered < set(soil_states):
+    errors.append("SOIL_NOT_WATERED is not a part of SOIL_STATES")
+for lang, data, no in (("en", en, "not watered"), ("de", de, "nicht gegossen")):
+    labels = data["selector"]["soil_state"]["options"]
+    if set(labels) != set(soil_states):
+        errors.append(f"{lang}.json: soil_state options differ from SOIL_STATES")
+    for s, label in labels.items():
+        if (no in label) != (s in not_watered):
+            errors.append(f"{lang}.json: soil_state {s} label '{label}' does not say whether it was watered")
+_obs = next(n for n in ast.walk(ast.parse((R / "model.py").read_text()))
+            if isinstance(n, ast.FunctionDef) and n.name == "observed_level")
+if {k.value for d in ast.walk(_obs) if isinstance(d, ast.Dict) for k in d.keys} != set(soil_states):
+    errors.append("model.observed_level does not cover exactly SOIL_STATES")
+bp_text = (ROOT / BLUEPRINT).read_text(encoding="utf-8")
+for s in set(re.findall(r"PB\|watered\|([a-z_]+)\|", bp_text)):
+    if s not in soil_states:
+        errors.append(f"blueprint: button sends unknown soil state {s}")
+    elif bp_text.count(f"'{s}':") != 2:
+        errors.append(f"blueprint: soil state {s} needs an English and a German button text")
+# every location problem the coordinator reports has an English and a German text in the blueprint
+_cond = next(n for n in ast.walk(ast.parse((R / "coordinator.py").read_text()))
+             if isinstance(n, ast.FunctionDef) and n.name == "_conditions")
+for _t in [n.value for n in ast.walk(_cond) if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Subscript)]:
+    for code in {c.value for c in ast.walk(_t.elts[2]) if isinstance(c, ast.Constant) and isinstance(c.value, str)}:
+        if bp_text.count(f"'{code}':") != 2:
+            errors.append(f"blueprint: location problem {code} needs an English and a German text")
+for g in re.findall(r'WateringGroup\("([a-z_]+)"', (R / "model.py").read_text()):
+    if bp_text.count(f"'check_{g}':") != 2:
+        errors.append(f"blueprint: watering group {g} needs an English and a German check text")
+    for lang, data in (("en", en), ("de", de)):
+        if "–" not in data["selector"]["watering_group"]["options"].get(g, ""):
+            errors.append(f"{lang}.json: watering group {g} does not say when to water")
+
+# temperatures and temperature differences are shown in °C everywhere, never in K
+for p in R.glob("*.py"):
+    if re.search(r'_number\([^)]*"K"\)|unit_of_measurement="K"', p.read_text()):
+        errors.append(f"{p.name}: use °C instead of K in forms")
+for lang, data in (("en", en), ("de", de)):
+    for key, text in strings(data):
+        if isinstance(text, str) and re.search(r"\d\s?K\b|\bKelvin\b", text):
+            errors.append(f"{lang}.json {key}: use °C instead of K")
+
 # selector configs are validated strictly: optional string keys must be left out, never passed as None
 for p in R.glob("*.py"):
     for call in [n for n in ast.walk(ast.parse(p.read_text())) if isinstance(n, ast.Call)]:
@@ -228,6 +291,63 @@ for p in R.glob("*.py"):
                 if kw.arg in {"unit_of_measurement", "device_class"} and not isinstance(
                         kw.value, (ast.Constant, ast.List)):
                     errors.append(f"{p.name}:{call.lineno}: {fn}({kw.arg}=...) may pass None; add it only when set")
+
+# code lines stay within 120 characters
+for p in R.glob("*.py"):
+    for i, line in enumerate(p.read_text().splitlines(), 1):
+        if len(line) > 120:
+            errors.append(f"{p.name}:{i} is longer than 120 characters")
+
+# care guide: every bundled entry is complete in both languages and its values are backed by sources
+sys.path.insert(0, str(ROOT))
+from tests._pure import knowledge, names  # noqa: E402
+
+_owner: dict[str, str] = {}
+
+for f in sorted((R / "knowledge").glob("*.json")):
+    raw = json.loads(f.read_text(encoding="utf-8"))
+    try:
+        knowledge.validate_species(raw)
+    except knowledge.InvalidSpecies as err:
+        errors.append(f"care guide {f.name}: {err}")
+        continue
+    if raw["id"] != f.stem:
+        errors.append(f"care guide {f.name}: id {raw['id']} differs from the file name")
+    for n in names.entry_names(raw):        # a name must lead to one entry only
+        if _owner.setdefault(names.name_key(n), raw["id"]) != raw["id"]:
+            errors.append(f"care guide {f.name}: the name '{n}' is also used by {_owner[names.name_key(n)]}")
+    ids = {s["id"] for s in raw["sources"]}
+    for name, fld in raw["care"].items():
+        used = [e["source"] for e in fld.get("evidence", [])] + list(fld.get("sources", []))
+        if not set(used) <= ids:
+            errors.append(f"care guide {f.name}: {name} names an unknown source")
+    guide = raw.get("guide", {})
+    for lang in knowledge.GUIDE_LANGUAGES:
+        texts = guide.get(lang, {})
+        for key in (*knowledge.GUIDE_TEXTS, "tips", "problems"):
+            if not texts.get(key):
+                errors.append(f"care guide {f.name}: guide.{lang}.{key} missing")
+        if lang == "en" and re.search(r"[\u00e4\u00f6\u00fc\u00c4\u00d6\u00dc\u00df]", json.dumps(texts, ensure_ascii=False)):
+            errors.append(f"care guide {f.name}: German text in guide.en")
+    if len(guide.get("de", {}).get("tips", [])) != len(guide.get("en", {}).get("tips", [])) or len(
+            guide.get("de", {}).get("problems", [])) != len(guide.get("en", {}).get("problems", [])):
+        errors.append(f"care guide {f.name}: German and English tips/problems differ in number")
+    tox = raw.get("toxicity", {})
+    if set(knowledge.TOXICITY_GROUPS) - set(tox) or not tox.get("sources"):
+        errors.append(f"care guide {f.name}: toxicity needs cats, dogs, horses, humans and sources")
+    profile = knowledge.build_profile(raw, "topdry", strict=True)
+    for key in ("watering_group", "growth_months", "fertilize_interval_days", "temp_min_c"):
+        if profile.quality[key] != "verified":
+            errors.append(f"care guide {f.name}: {key} is not confirmed by 2 sources ({profile.notes.get(key)})")
+
+# the care guide view returns exactly the attributes that are kept out of the recorder
+_view = next(n for n in ast.walk(ast.parse((R / "coordinator.py").read_text()))
+             if isinstance(n, ast.FunctionDef) and n.name == "care_guide")
+_ret = next(n for n in ast.walk(_view) if isinstance(n, ast.Return) and isinstance(n.value, ast.Dict))
+_attrs = next(ast.literal_eval(n.value) for n in ast.walk(ast.parse((R / "const.py").read_text()))
+              if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "CARE_GUIDE_ATTRIBUTES")
+if [k.value for k in _ret.value.keys] != list(_attrs):
+    errors.append("coordinator.care_guide keys differ from CARE_GUIDE_ATTRIBUTES")
 
 print("\n".join(errors) if errors else "static checks: all passed")
 sys.exit(1 if errors else 0)

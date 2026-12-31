@@ -22,9 +22,10 @@ from homeassistant.util import dt as dt_util
 
 from .classify import DEFAULT_SOURCE_CLASSES
 from .const import (
-    CONF_AREA, CONF_PLACEMENT, CONF_SOURCE_CLASSES, DOMAIN, ROOM_KEYS, STORAGE_VERSION, SUBENTRY_PLANT,
-    SUBENTRY_ROOM, UPDATE_MINUTES,
+    CONF_AREA, CONF_CLEAR_STATISTICS, CONF_PLACEMENT, CONF_SOURCE_CLASSES, DEFAULT_CLEAR_STATISTICS, DOMAIN,
+    ROOM_KEYS, STORAGE_VERSION, SUBENTRY_PLANT, SUBENTRY_ROOM, UPDATE_MINUTES,
 )
+from .lifecycle import owned_statistic_ids
 from .outdoor import OutdoorContext, OutdoorSnapshot
 from .rooms import async_detect_room
 
@@ -102,10 +103,6 @@ class PlantBrainRuntime:
         self._detect[area_id] = (now, found)
         return found
 
-    @callback
-    def async_clear_detection(self) -> None:
-        self._detect.clear()
-
     @property
     def source_classes(self) -> list[str]:
         return list(self.options.get(CONF_SOURCE_CLASSES) or DEFAULT_SOURCE_CLASSES)
@@ -113,6 +110,8 @@ class PlantBrainRuntime:
     def add_plant(self, coordinator: PlantCoordinator) -> None:
         self.plants[coordinator.subentry_id] = coordinator
         self.by_device[coordinator.device_id] = coordinator
+        # hub entities (counts) follow each plant, once its new data is set
+        self.entry.async_on_unload(coordinator.async_add_listener(self.hub.async_update_listeners))
 
     @callback
     def async_update_plant_data(self, subentry_id: str, data: dict[str, Any]) -> None:
@@ -120,47 +119,62 @@ class PlantBrainRuntime:
         subentry = self.entry.subentries[subentry_id]
         # first the fingerprint: Home Assistant starts the update listener eagerly, inside the update call
         self.fingerprint = config_fingerprint(self.entry, {subentry_id: data})
+        self.outdoor.need_rain = self.outdoor.need_rain or data.get(CONF_PLACEMENT) == "outdoor_exposed"
         self.hass.config_entries.async_update_subentry(self.entry, subentry, data=data)
 
-    @callback
-    def async_plant_updated(self) -> None:
-        """A plant has new data: hub entities (counts) follow."""
-        self.hub.async_update_listeners()
-
     def check_global_entities(self) -> None:
-        """Repair issues for chosen global or room entities that no longer exist."""
+        """Repair issues for chosen global or room entities that no longer exist (one issue per setting)."""
         if self.hass.state is not CoreState.running:
             return
-        checks: list[tuple[str, str, str | None]] = [
-            (f"missing_global_{key}", ent, None) for key, ent in self.outdoor.configured_entities().items()]
+        checks: list[tuple[str, list[str], str | None]] = [
+            (f"missing_global_{key}", [ent], None) for key, ent in self.outdoor.configured_entities().items()]
         for area, room in self.rooms.items():
             sid = self.room_subentry[area]
-            for key in ROOM_KEYS:
-                checks.extend((f"missing_room_{sid}_{ent}", ent, sid) for ent in room.get(key) or [])
+            checks.extend((f"missing_room_{sid}_{key}", room.get(key) or [], sid) for key in ROOM_KEYS)
         reg = er.async_get(self.hass)
-        for issue_id, ent, sid in checks:
-            if self.hass.states.get(ent) is None and reg.async_get(ent) is None:
+        for issue_id, entities, sid in checks:
+            if missing := [e for e in entities if self.hass.states.get(e) is None and reg.async_get(e) is None]:
                 kwargs: dict[str, Any] = {"config_entry_id": self.entry.entry_id}
                 if sid:
                     kwargs["config_subentry_id"] = sid
                 ir.async_create_issue(
                     self.hass, DOMAIN, issue_id, is_fixable=False, severity=ir.IssueSeverity.WARNING,
                     translation_key="missing_room_entity" if sid else "missing_global_entity",
-                    translation_placeholders={"entity": ent, "room": self.entry.subentries[sid].title if sid else "-"},
+                    translation_placeholders={"entity": ", ".join(missing),
+                                              "room": self.entry.subentries[sid].title if sid else "-"},
                     **kwargs)
             else:
                 ir.async_delete_issue(self.hass, DOMAIN, issue_id)
 
-    async def async_cleanup_stores(self) -> None:
-        """Delete the stored state of plants that were removed."""
+    async def async_forget_deleted_plants(self) -> None:
+        """Delete the stored state of plants that were removed, and their statistics if enabled."""
         index: Store[dict[str, Any]] = Store(self.hass, STORAGE_VERSION, INDEX_KEY)
         known = set((await index.async_load() or {}).get("plants", []))
         current = set(self.plants)
-        for gone in known - current:
-            await Store(self.hass, STORAGE_VERSION, f"{DOMAIN}.{gone}").async_remove()
-            _LOGGER.debug("Removed stored state of deleted plant %s", gone)
+        gone = known - current
+        for sid in gone:
+            await Store(self.hass, STORAGE_VERSION, f"{DOMAIN}.{sid}").async_remove()
+            _LOGGER.debug("Removed stored state of deleted plant %s", sid)
+        if gone and self.options.get(CONF_CLEAR_STATISTICS, DEFAULT_CLEAR_STATISTICS):
+            # Home Assistant keeps removed entities as deleted entries for a while. An entity ID that is
+            # registered again belongs to a new plant: its statistics stay.
+            ent_reg = er.async_get(self.hass)
+            async_clear_statistics(self.hass, [
+                entity_id for entity_id in owned_statistic_ids(ent_reg.deleted_entities.values(), DOMAIN, gone)
+                if ent_reg.async_get(entity_id) is None])
         if known != current:
             await index.async_save({"plants": sorted(current)})
+
+
+@callback
+def async_clear_statistics(hass: HomeAssistant, statistic_ids: list[str]) -> None:
+    """Delete long-term statistics of PlantBrain sensors that are gone (Home Assistant keeps them otherwise)."""
+    if not statistic_ids or "recorder" not in hass.config.components:
+        return
+    from homeassistant.components.recorder import get_instance  # noqa: PLC0415 - only when the recorder runs
+
+    _LOGGER.info("Deleting the long-term statistics of %s", ", ".join(statistic_ids))
+    get_instance(hass).async_clear_statistics(statistic_ids)
 
 
 async def async_remove_all_stores(hass: HomeAssistant) -> None:

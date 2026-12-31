@@ -6,11 +6,13 @@
         "description": "Verwendetes Wetter: **{weather}**. Auf seinem Gerät gefunden: {found}. PlantBrain nutzt Wetter, Sonnenstand und Außensensoren für alle Pflanzen: Licht durch jedes Fenster, kalte Fensterscheiben, Heizperiode und Hitzewarnungen.",
         "data": {
           "weather_entity": "Wetter",
-          "sun_entity": "Sonne"
+          "sun_entity": "Sonne",
+          "clear_statistics": "Statistiken gelöschter Pflanzen mitlöschen"
         },
         "data_description": {
           "weather_entity": "Vorhersage für Hitze- und Frostwarnungen. Ist der Deutsche Wetterdienst (DWD) installiert, wird er zuerst gewählt.",
-          "sun_entity": "Sonnenstand für das Licht an jedem Fenster. Leer lassen, um ihn aus dem Standort des Zuhauses zu berechnen."
+          "sun_entity": "Sonnenstand für das Licht an jedem Fenster. Leer lassen, um ihn aus dem Standort des Zuhauses zu berechnen.",
+          "clear_statistics": "An: Wenn du eine Pflanze löschst, werden auch ihre Langzeitstatistiken (Feuchte, Temperatur, Luftfeuchte, Licht usw.) gelöscht, beim Entfernen von PlantBrain alle Statistiken von PlantBrain. Sonst behält Home Assistant sie, und eine neue Pflanze mit gleichem Namen könnte den alten Verlauf fortsetzen. Lässt sich nur über ein Backup rückgängig machen."
         },
         "sections": {
           "outdoor_sensors": {
@@ -52,7 +54,7 @@
             "data_description": {
               "window_transmission": "Anteil des Tageslichts, der durch das Fenster kommt. Zweifachverglasung etwa 70 %, Dreifachverglasung etwa 55 %.",
               "heating_limit": "Tagesmittel der Außentemperatur, unter dem geheizt wird. Gilt, wo kein Thermostat bekannt ist.",
-              "radiator_offset": "Zusätzliche Wärme an einer Pflanze auf der Fensterbank über einer voll laufenden Heizung."
+              "radiator_offset": "Um wie viel °C die Luft an einer Pflanze auf der Fensterbank wärmer ist als im Raum, wenn die Heizung darunter voll läuft."
             }
           }
         }
@@ -72,11 +74,13 @@
         "description": "Verwendetes Wetter: **{weather}**. Auf seinem Gerät gefunden: {found}. PlantBrain nutzt Wetter, Sonnenstand und Außensensoren für alle Pflanzen: Licht durch jedes Fenster, kalte Fensterscheiben, Heizperiode und Hitzewarnungen.",
         "data": {
           "weather_entity": "Wetter",
-          "sun_entity": "Sonne"
+          "sun_entity": "Sonne",
+          "clear_statistics": "Statistiken gelöschter Pflanzen mitlöschen"
         },
         "data_description": {
           "weather_entity": "Vorhersage für Hitze- und Frostwarnungen. Ist der Deutsche Wetterdienst (DWD) installiert, wird er zuerst gewählt.",
-          "sun_entity": "Sonnenstand für das Licht an jedem Fenster. Leer lassen, um ihn aus dem Standort des Zuhauses zu berechnen."
+          "sun_entity": "Sonnenstand für das Licht an jedem Fenster. Leer lassen, um ihn aus dem Standort des Zuhauses zu berechnen.",
+          "clear_statistics": "An: Wenn du eine Pflanze löschst, werden auch ihre Langzeitstatistiken (Feuchte, Temperatur, Luftfeuchte, Licht usw.) gelöscht, beim Entfernen von PlantBrain alle Statistiken von PlantBrain. Sonst behält Home Assistant sie, und eine neue Pflanze mit gleichem Namen könnte den alten Verlauf fortsetzen. Lässt sich nur über ein Backup rückgängig machen."
         },
         "sections": {
           "outdoor_sensors": {
@@ -118,7 +122,7 @@
             "data_description": {
               "window_transmission": "Anteil des Tageslichts, der durch das Fenster kommt. Zweifachverglasung etwa 70 %, Dreifachverglasung etwa 55 %.",
               "heating_limit": "Tagesmittel der Außentemperatur, unter dem geheizt wird. Gilt, wo kein Thermostat bekannt ist.",
-              "radiator_offset": "Zusätzliche Wärme an einer Pflanze auf der Fensterbank über einer voll laufenden Heizung."
+              "radiator_offset": "Um wie viel °C die Luft an einer Pflanze auf der Fensterbank wärmer ist als im Raum, wenn die Heizung darunter voll läuft."
             }
           }
         }
@@ -137,41 +141,15 @@
       },
       "step": {
         "user": {
-          "title": "Pflanze bestimmen",
-          "description": "Gib den botanischen Namen so genau an, wie du ihn kennst. PlantBrain prüft ihn im GBIF-Pflanzennamen-Verzeichnis und findet damit die Pflegedaten. Der Anzeigename ist der Name in Home Assistant; du kannst ihn jederzeit ändern.",
+          "title": "Pflanze benennen",
+          "description": "Gib den Namen so ein, wie er auf dem Etikett steht oder wie du die Pflanze bestimmt hast. Online wird nichts geprüft. PlantBrain sucht mit dem Namen die Pflanze in seiner Pflegebibel: zuerst den ganzen Namen, dann Gattung und Art, dann die Gattung. Ohne Eintrag gelten die Werte der Gießgruppe, die du wählst. Der Anzeigename ist der Name in Home Assistant; du kannst ihn jederzeit ändern.",
           "data": {
             "botanical_name": "Botanischer Name",
             "display_name": "Anzeigename"
           },
           "data_description": {
-            "botanical_name": "Gattung und Art, etwa Barkeria skinneri. Sorten in einfachen Anführungszeichen: Monstera deliciosa 'Thai Constellation'. Art unbekannt: Phalaenopsis hybrid.",
+            "botanical_name": "Wie auf dem Etikett, etwa Aglaonema Crete Flame, Phalaenopsis hybrid oder Echeveria pulidonis. Anführungszeichen und Großschreibung sind egal.",
             "display_name": "So heißt die Pflanze in Home Assistant, etwa Orchidee. Leer lassen: deutscher Name aus den Pflegedaten oder der botanische Name."
-          }
-        },
-        "name_synonym": {
-          "title": "Neuerer Name vorhanden",
-          "description": "**{entered}** ist ein älterer Name (Synonym). Der gültige Name ist **{suggestion}** (Familie {family}). Pflegedaten werden unter beiden Namen gefunden.",
-          "menu_options": {
-            "use_suggestion": "Gültigen Namen verwenden",
-            "keep_name": "Meinen Namen behalten",
-            "edit_name": "Namen bearbeiten"
-          }
-        },
-        "name_corrected": {
-          "title": "Schreibweise prüfen",
-          "description": "Das Pflanzennamen-Verzeichnis hat für **{entered}** den Namen **{suggestion}** (Familie {family}) gefunden.",
-          "menu_options": {
-            "use_suggestion": "Vorgeschlagenen Namen verwenden",
-            "keep_name": "Meinen Namen behalten",
-            "edit_name": "Namen bearbeiten"
-          }
-        },
-        "name_unknown": {
-          "title": "Name nicht gefunden",
-          "description": "**{entered}** wurde im GBIF-Pflanzennamen-Verzeichnis nicht als Pflanze gefunden. Prüfe die Schreibweise oder behalte den Namen, wenn du sicher bist, etwa bei einer neuen Hybride.",
-          "menu_options": {
-            "keep_name": "Meinen Namen behalten",
-            "edit_name": "Namen bearbeiten"
           }
         },
         "location": {
@@ -222,7 +200,7 @@
         },
         "pot": {
           "title": "Topf und Pflegeverlauf",
-          "description": "Kleine Töpfe und Terrakotta trocknen schneller aus. Die Daten sind optional.",
+          "description": "Pflegebibel-Eintrag für diese Pflanze: **{entry}**. Bei - gibt es noch keinen Eintrag, dann gilt die Gießgruppe unter Erweitert. Kleine Töpfe und Terrakotta trocknen schneller aus. Die Daten sind optional.",
           "data": {
             "pot_diameter_cm": "Topfdurchmesser",
             "pot_material": "Topfmaterial",
@@ -244,11 +222,11 @@
               "data": {
                 "watering_group": "Gießgruppe",
                 "strict_verification": "Nur geprüfte Werte",
-                "species": "Artdatei"
+                "species": "Pflegebibel-Eintrag"
               },
               "data_description": {
-                "watering_group": "Nur genutzt, wenn die Artdatei keine geprüfte Gießgruppe hat.",
-                "strict_verification": "An: nur Werte, bei denen mindestens 2 unabhängige Quellen übereinstimmen, davon eine Fachquelle. Aus: bei Widerspruch gilt der vorsichtigere Quellenwert, markiert als strittig.",
+                "watering_group": "Nur genutzt, wenn der Pflegebibel-Eintrag keine bestätigte Gießgruppe hat oder es keinen Eintrag gibt.",
+                "strict_verification": "An: nur Werte, bei denen mindestens 2 Quellen von verschiedenen Websites übereinstimmen. Aus: bei Widerspruch gilt der vorsichtigere Quellenwert, markiert als umstritten.",
                 "species": "Wird automatisch über den botanischen Namen gefunden. Nur wählen, um das zu übersteuern."
               }
             }
@@ -266,13 +244,13 @@
         },
         "identity": {
           "title": "Name und Art",
-          "description": "Ein neuer Anzeigename behält alle Entitäts-IDs, Automationen laufen also weiter. Den botanischen Namen nur ändern, um eine falsche Bestimmung zu korrigieren.",
+          "description": "Pflegebibel-Eintrag jetzt: **{entry}**. Ein neuer Anzeigename behält alle Entitäts-IDs, Automationen laufen also weiter. Ein neuer botanischer Name sucht den Eintrag in der Pflegebibel neu.",
           "data": {
             "botanical_name": "Botanischer Name",
             "display_name": "Anzeigename"
           },
           "data_description": {
-            "botanical_name": "Gattung und Art, etwa Barkeria skinneri. Sorten in einfachen Anführungszeichen: Monstera deliciosa 'Thai Constellation'. Art unbekannt: Phalaenopsis hybrid.",
+            "botanical_name": "Wie auf dem Etikett, etwa Aglaonema Crete Flame, Phalaenopsis hybrid oder Echeveria pulidonis. Anführungszeichen und Großschreibung sind egal.",
             "display_name": "So heißt die Pflanze in Home Assistant, etwa Orchidee."
           }
         },
@@ -342,13 +320,13 @@
           "data": {
             "watering_group": "Gießgruppe",
             "strict_verification": "Nur geprüfte Werte",
-            "species": "Artdatei",
+            "species": "Pflegebibel-Eintrag",
             "pot_diameter_cm": "Topfdurchmesser",
             "pot_material": "Topfmaterial"
           },
           "data_description": {
-            "watering_group": "Nur genutzt, wenn die Artdatei keine geprüfte Gießgruppe hat.",
-            "strict_verification": "An: nur Werte, bei denen mindestens 2 unabhängige Quellen übereinstimmen, davon eine Fachquelle. Aus: bei Widerspruch gilt der vorsichtigere Quellenwert, markiert als strittig.",
+            "watering_group": "Nur genutzt, wenn der Pflegebibel-Eintrag keine bestätigte Gießgruppe hat oder es keinen Eintrag gibt.",
+            "strict_verification": "An: nur Werte, bei denen mindestens 2 Quellen von verschiedenen Websites übereinstimmen. Aus: bei Widerspruch gilt der vorsichtigere Quellenwert, markiert als umstritten.",
             "species": "Wird automatisch über den botanischen Namen gefunden. Nur wählen, um das zu übersteuern.",
             "pot_diameter_cm": "Innendurchmesser oben am Topf.",
             "pot_material": "Terrakotta verliert mehr Wasser als Kunststoff."
@@ -357,11 +335,8 @@
       },
       "error": {
         "entity_not_found": "Eine gewählte Entität existiert nicht.",
-        "name_format": "Das ist kein botanischer Name. Gib Gattung und Art an, etwa Barkeria skinneri.",
-        "name_genus_only": "Ein Wort reicht nicht: Ergänze die Art, etwa Phalaenopsis amabilis. Ein Trivialname wie Orchidee bestimmt keine Pflanze. Ist die Art unbekannt, nimm Phalaenopsis hybrid oder die Sorte in einfachen Anführungszeichen.",
-        "name_unspecific": "Gib die Art statt sp. an. Ist sie unbekannt, nimm Gattung und hybrid, etwa Phalaenopsis hybrid.",
-        "name_cultivar_quotes": "Schreibe die Art klein (Barkeria skinneri) und Sorten in einfache Anführungszeichen (Monstera deliciosa 'Thai Constellation').",
-        "name_exists": "Eine andere Pflanze hat bereits diesen Namen."
+        "name_exists": "Eine andere Pflanze hat bereits diesen Namen.",
+        "name_missing": "Gib den Namen der Pflanze ein."
       },
       "abort": {
         "reconfigure_successful": "Die Pflanze wurde geändert.",
@@ -435,11 +410,11 @@
   "selector": {
     "watering_group": {
       "options": {
-        "moist": "Gleichmäßig feucht",
-        "topdry": "Oberfläche antrocknen lassen",
-        "mostlydry": "Weitgehend abtrocknen lassen",
-        "succulent": "Sukkulente oder Kaktus",
-        "orchid_bark": "Orchidee in Rinde (tauchen)"
+        "moist": "Gleichmäßig feucht – gießen, wenn die oberen 1–2 cm trocken sind",
+        "topdry": "Oberfläche antrocknen lassen – gießen, wenn die oberen 3 cm trocken sind",
+        "mostlydry": "Weitgehend abtrocknen lassen – gießen, wenn etwa zwei Drittel des Topfs trocken sind",
+        "succulent": "Sukkulente oder Kaktus – gießen, wenn der ganze Topf trocken ist",
+        "orchid_bark": "Orchidee in Rinde (tauchen) – gießen, wenn die Wurzeln silbrig-grau sind"
       }
     },
     "pot_material": {
@@ -486,10 +461,10 @@
     },
     "soil_state": {
       "options": {
-        "wet": "Noch nass, nicht gegossen",
-        "moist": "Feucht, trotzdem gegossen",
-        "dry": "Trocken, gegossen",
-        "bone_dry": "Knochentrocken, gegossen"
+        "wet": "Noch nass – nicht gegossen",
+        "still_moist": "Noch feucht – nicht gegossen",
+        "dry": "Trocken – gegossen",
+        "bone_dry": "Ausgetrocknet – gegossen"
       }
     },
     "health": {
@@ -554,12 +529,12 @@
         "name": "Tageslichtsumme (7 Tage)"
       },
       "data_quality": {
-        "name": "Datenqualität",
+        "name": "Pflegeprofil",
         "state": {
-          "verified": "Geprüft",
-          "disputed": "Strittig",
+          "verified": "Bestätigt",
+          "disputed": "Umstritten",
           "partial": "Teilweise Standardwerte",
-          "no_species_data": "Keine Artdaten"
+          "no_species_data": "Nicht in der Pflegebibel"
         }
       },
       "radiator_heat": {
@@ -580,8 +555,8 @@
       "outdoor_light": {
         "name": "Licht draußen"
       },
-      "heating_demand": {
-        "name": "Heizbedarf"
+      "estimated_heating_power": {
+        "name": "Geschätzte Heizleistung"
       }
     },
     "binary_sensor": {
@@ -663,13 +638,13 @@
       "message": "Das Gerät {device_id} ist keine PlantBrain-Pflanze."
     },
     "https_only": {
-      "message": "Artdateien werden nur über https geladen."
+      "message": "Pflegebibel-Einträge werden nur über https geladen."
     },
     "import_failed": {
-      "message": "Die Artdatei konnte nicht geladen werden: {error}"
+      "message": "Der Pflegebibel-Eintrag konnte nicht geladen werden: {error}"
     },
     "invalid_species": {
-      "message": "Die Artdatei ist ungültig: {error}"
+      "message": "Der Pflegebibel-Eintrag ist ungültig: {error}"
     }
   },
   "issues": {
@@ -683,7 +658,7 @@
     },
     "missing_room_entity": {
       "title": "PlantBrain: Ein Sensor von {room} fehlt",
-      "description": "Die für {room} festgelegte Entität {entity} existiert nicht mehr. Öffne PlantBrain, wähle den Raum, dann **Raumsensoren ändern**, und entferne sie."
+      "description": "Diese für {room} festgelegten Entitäten existieren nicht mehr: {entity}. Öffne PlantBrain, wähle den Raum, dann **Raumsensoren ändern**, und entferne sie."
     },
     "confirm_location": {
       "title": "{plant} steht jetzt in {room}",
@@ -715,7 +690,7 @@
   "services": {
     "watered": {
       "name": "Gegossen",
-      "description": "Gießen speichern. Die Rückmeldung zur Erde trainiert das Modell.",
+      "description": "Gießen oder eine Erdprüfung speichern. Die Rückmeldung zur Erde trainiert das Modell.",
       "fields": {
         "device_id": {
           "name": "Pflanze",
@@ -723,7 +698,7 @@
         },
         "soil_state": {
           "name": "Erde war",
-          "description": "Zustand der Erde vor dem Gießen."
+          "description": "Zustand der Erde in der Prüftiefe der Gießgruppe der Pflanze (zum Beispiel die oberen 3 cm, bei Orchideen in Rinde die Wurzeln). „Noch nass“ und „Noch feucht“ speichern eine Prüfung ohne Gießen."
         }
       }
     },
@@ -805,18 +780,32 @@
         }
       }
     },
+    "get_care_guide": {
+      "name": "Pflegeprofil abrufen",
+      "description": "Gibt die Pflegebibel einer Pflanze zurück: Gießen, Düngen, Temperatur, Luftfeuchte, Licht, Umtopfen, Giftigkeit, Tipps, Probleme und Quellen.",
+      "fields": {
+        "device_id": {
+          "name": "Pflanze",
+          "description": "Das Gerät der Pflanze."
+        },
+        "language": {
+          "name": "Sprache",
+          "description": "Sprache der Texte. Standard: die Sprache von Home Assistant."
+        }
+      }
+    },
     "reload_knowledge": {
-      "name": "Wissensbasis neu laden",
-      "description": "Artdateien neu einlesen und alle Pflanzen neu laden.",
+      "name": "Pflegebibel neu laden",
+      "description": "Die Einträge der Pflegebibel neu einlesen und alle Pflanzen neu laden.",
       "fields": {}
     },
     "import_species": {
-      "name": "Artdatei importieren",
-      "description": "Eine Artdatei über https laden, prüfen und speichern.",
+      "name": "Pflegebibel-Eintrag importieren",
+      "description": "Einen Pflegebibel-Eintrag über https laden, prüfen und speichern.",
       "fields": {
         "url": {
           "name": "URL",
-          "description": "https-Adresse der Artdatei (JSON)."
+          "description": "https-Adresse des Pflegebibel-Eintrags (JSON)."
         }
       }
     }

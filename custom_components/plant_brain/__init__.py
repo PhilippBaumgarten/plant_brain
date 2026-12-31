@@ -7,17 +7,26 @@ with its own device; rooms whose sensors should be pinned are sub-entries too.
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar, config_validation as cv, device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_device_registry_updated_event
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import slugify
 
-from .const import CONF_AREA, CONF_BOTANICAL, DOMAIN, SUBENTRY_PLANT
+from .const import (
+    CONF_AREA, CONF_BOTANICAL, CONF_CLEAR_STATISTICS, DEFAULT_CLEAR_STATISTICS, DOMAIN, RENAMED_HUB_SENSORS,
+    SUBENTRY_PLANT,
+)
 from .coordinator import PlantCoordinator
 from .knowledge_store import async_get_kb
-from .runtime import PlantBrainConfigEntry, PlantBrainRuntime, async_remove_all_stores, config_fingerprint
+from .lifecycle import owned_statistic_ids
+from .runtime import (
+    PlantBrainConfigEntry, PlantBrainRuntime, async_clear_statistics, async_remove_all_stores, config_fingerprint,
+)
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -42,6 +51,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlantBrainConfigEntry) -
         config_entry_id=entry.entry_id, identifiers={(DOMAIN, entry.entry_id)}, name=entry.title,
         manufacturer="PlantBrain", model="Plant care hub", model_id="hub", entry_type=dr.DeviceEntryType.SERVICE)
     runtime.hub_device_id = hub.id
+    _async_migrate_renamed_hub_sensors(hass, entry, hub.name or entry.title)
     await runtime.hub.async_config_entry_first_refresh()
 
     for subentry in entry.subentries.values():
@@ -53,8 +63,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlantBrainConfigEntry) -
         device = dev_reg.async_get_or_create(
             config_entry_id=entry.entry_id, config_subentry_id=subentry.subentry_id,
             identifiers={(DOMAIN, subentry.subentry_id)}, name=subentry.title, manufacturer="PlantBrain",
-            model=subentry.data.get(CONF_BOTANICAL) or None, model_id="plant", suggested_area=area.name if area else None,
-            via_device_id=hub.id)
+            model=subentry.data.get(CONF_BOTANICAL) or None, model_id="plant",
+            suggested_area=area.name if area else None, via_device_id=hub.id)
         coordinator = PlantCoordinator(hass, entry, runtime, subentry, device.id)
         await coordinator.async_load()
         await coordinator.async_config_entry_first_refresh()
@@ -62,9 +72,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlantBrainConfigEntry) -
         entry.async_on_unload(async_track_device_registry_updated_event(
             hass, device.id, coordinator.async_device_updated))
 
-    await runtime.async_cleanup_stores()
+    await runtime.async_forget_deleted_plants()
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+
+@callback
+def _async_migrate_renamed_hub_sensors(hass: HomeAssistant, entry: PlantBrainConfigEntry, hub_name: str) -> None:
+    """Give hub sensors whose key was renamed the new unique ID, so they keep their history.
+
+    The entity ID follows the new name only while it is still the one Home Assistant made from the
+    old name; an entity ID the user chose stays as it is.
+    """
+    ent_reg = er.async_get(hass)
+    prefix = slugify(hub_name)
+    for old_key, (new_key, names) in RENAMED_HUB_SENSORS.items():
+        new_unique_id = f"{entry.entry_id}_{new_key}"
+        entity_id = ent_reg.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{old_key}")
+        if entity_id is None or ent_reg.async_get_entity_id("sensor", DOMAIN, new_unique_id):
+            continue
+        updates: dict[str, Any] = {"new_unique_id": new_unique_id}
+        for old_slug, new_slug in names.items():
+            if entity_id == f"sensor.{prefix}_{old_slug}":
+                new_entity_id = f"sensor.{prefix}_{new_slug}"
+                if ent_reg.async_get(new_entity_id) is None and hass.states.get(new_entity_id) is None:
+                    updates["new_entity_id"] = new_entity_id
+                break
+        _LOGGER.debug("Renaming hub sensor %s: %s", entity_id, updates)
+        ent_reg.async_update_entity(entity_id, **updates)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: PlantBrainConfigEntry) -> None:
@@ -84,6 +119,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: PlantBrainConfigEntry) 
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: PlantBrainConfigEntry) -> None:
-    """Delete the stored state of all plants when PlantBrain is removed."""
+    """Delete the stored state of all plants (and their statistics, if enabled) when PlantBrain is removed."""
     await async_remove_all_stores(hass)
+    if entry.options.get(CONF_CLEAR_STATISTICS, DEFAULT_CLEAR_STATISTICS):
+        # called before Home Assistant clears the registries: the entities are still registered
+        ent_reg = er.async_get(hass)
+        prefixes = [entry.entry_id, *entry.subentries]
+        async_clear_statistics(hass, owned_statistic_ids(
+            er.async_entries_for_config_entry(ent_reg, entry.entry_id), DOMAIN, prefixes))
 

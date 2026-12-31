@@ -1,0 +1,437 @@
+{
+  "id": "echeveria_pulidonis",
+  "botanical_name": "Echeveria pulidonis",
+  "rank": "species",
+  "synonyms": [],
+  "aliases": [
+    "Pulido's echeveria"
+  ],
+  "common_names": {
+    "de": "Pulidonis-Echeverie",
+    "en": "Pulido's echeveria"
+  },
+  "reviewed": "2026-12-31",
+  "approved_by": "Philipp Baumgarten",
+  "care": {
+    "watering_group": {
+      "evidence": [
+        {
+          "source": 6,
+          "value": "succulent"
+        },
+        {
+          "source": 7,
+          "value": "succulent"
+        },
+        {
+          "source": 8,
+          "value": "succulent"
+        },
+        {
+          "source": 2,
+          "value": "mostlydry"
+        },
+        {
+          "source": 1,
+          "value": "mostlydry"
+        },
+        {
+          "source": 9,
+          "value": "topdry"
+        },
+        {
+          "source": 10,
+          "value": "topdry"
+        }
+      ]
+    },
+    "growth_months": {
+      "evidence": [
+        {
+          "source": 6,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 1,
+          "value": [
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 7,
+          "value": [
+            3,
+            4,
+            5,
+            9,
+            10
+          ]
+        },
+        {
+          "source": 8,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 9,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      ]
+    },
+    "fertilize_interval_days": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 14
+        },
+        {
+          "source": 6,
+          "value": 30
+        },
+        {
+          "source": 8,
+          "value": 30
+        },
+        {
+          "source": 9,
+          "value": 28
+        }
+      ]
+    },
+    "winter_fertilize_interval_days": {
+      "value": null,
+      "status": "verified",
+      "sources": [
+        6,
+        8,
+        9
+      ],
+      "note": "no feeding in the winter rest"
+    },
+    "repot_interval_years": {
+      "evidence": [
+        {
+          "source": 7,
+          "value": 2
+        },
+        {
+          "source": 9,
+          "value": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "repot_months": {
+      "evidence": [
+        {
+          "source": 7,
+          "value": [
+            3,
+            4
+          ]
+        },
+        {
+          "source": 9,
+          "value": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "source": 4,
+          "value": [
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "temp_min_c": {
+      "evidence": [
+        {
+          "source": 2,
+          "value": 10
+        },
+        {
+          "source": 8,
+          "value": 10
+        },
+        {
+          "source": 9,
+          "value": 5
+        },
+        {
+          "source": 4,
+          "value": 4
+        }
+      ]
+    },
+    "humidity_min_pct": {
+      "value": null,
+      "status": "verified",
+      "sources": [
+        1,
+        6,
+        9
+      ],
+      "note": "prefers dry room air: no reminder for dry air"
+    },
+    "temp_opt_min_c": {
+      "evidence": [
+        {
+          "source": 6,
+          "value": 18
+        },
+        {
+          "source": 9,
+          "value": 18
+        }
+      ]
+    },
+    "temp_opt_max_c": {
+      "evidence": [
+        {
+          "source": 6,
+          "value": 27
+        },
+        {
+          "source": 9,
+          "value": 28
+        }
+      ]
+    }
+  },
+  "toxicity": {
+    "cats": "non_toxic",
+    "dogs": "non_toxic",
+    "horses": "non_toxic",
+    "humans": "unknown",
+    "sources": [
+      5,
+      3,
+      9
+    ]
+  },
+  "guide": {
+    "de": {
+      "summary": "Kleine, bläulich bereifte Rosetten-Sukkulente aus Mexiko mit rotem Blattrand und gelben Blüten. Sie braucht so viel Sonne wie möglich, sehr wenig Wasser und am besten eine kühle, trockene Winterruhe. Die häufigsten Fehler sind zu viel Wasser und zu wenig Licht.",
+      "watering": "Durchdringend gießen, dann ganz abtrocknen lassen: erst wieder gießen, wenn die Erde im ganzen Topf trocken ist. Dann so viel, dass Wasser unten herausläuft, und den Untersetzer leeren. Am Topfrand oder von unten gießen, nie in die Rosette – stehendes Wasser lässt das Herz faulen und hinterlässt Flecken auf der Wachsschicht. Am besten zimmerwarmes Regenwasser oder kalkarmes Wasser. Im Sommer etwa alle 1–2 Wochen, von Oktober bis Februar nur alle 3–4 Wochen so viel, dass die Blätter nicht schrumpeln. Einige Quellen lassen nur die obere Schicht abtrocknen; die Mehrheit sagt ganz trocken, und PlantBrain folgt der Mehrheit.",
+      "fertilizing": "Von März bis September etwa alle 4 Wochen mit Kakteen- oder Sukkulentendünger in halber Dosis, nur auf leicht feuchte Erde. Von Oktober bis Februar und in den ersten Wochen nach dem Umtopfen nicht düngen.",
+      "temperature": "Im Sommer 18–28 °C; Wärme verträgt sie, wenn sie langsam an die Sonne gewöhnt wurde. Im Winter am besten kühl bei 5–15 °C an einem hellen Platz – warm und dunkel macht sie lang und weich. Frost verträgt sie nicht. PlantBrain warnt unter 10 °C. Eine Obergrenze nennt keine Quelle, deshalb gilt oben der PlantBrain-Standardwert von 28 °C. Nicht über die Heizung stellen.",
+      "humidity": "Trockene Raumluft ist ideal (etwa 30–50 %), PlantBrain warnt deshalb nicht bei trockener Luft. Nicht besprühen: Feuchte, stehende Luft fördert Pilzflecken und Fäulnis. Regelmäßig lüften.",
+      "light": "So hell und sonnig wie möglich: direkt an ein Süd- oder Westfenster, ohne Vorhang. Ein Ostfenster reicht nur mit mehreren Stunden direkter Sonne. Nach dem Winter und beim Umzug ins Freie 1–3 Wochen langsam an direkte Sonne gewöhnen, sonst gibt es Sonnenbrand. Lichtmangel zeigt sich an einer flachen, lockeren Rosette, einem sichtbaren Stiel und einem verblassenden roten Rand. Im Winter den hellsten Platz im Haus wählen; eine Pflanzenlampe hilft.",
+      "repotting": "Junge Pflanzen jedes Frühjahr, ältere alle 2–3 Jahre im Frühjahr (März bis Mai) umtopfen, oder wenn Ableger den Topfrand erreichen. Mineralische Kakteenerde (mindestens 40 % Bims, Lava, Kies oder Perlite), ein unglasierter Tontopf mit Abzugsloch, eher flach und nur wenig größer. Nicht tiefer einsetzen als vorher und erst nach einigen Tagen wieder gießen.",
+      "toxicity": "Laut ASPCA sind Echeverien wie E. glauca, E. derenbergii und E. elegans ungiftig für Katzen, Hunde und Pferde; für E. pulidonis selbst gibt es keinen eigenen Eintrag. Große Mengen können trotzdem Erbrechen auslösen. Für Menschen gibt es keine Angaben.",
+      "propagation": "Am schnellsten über Ableger im Frühjahr, sobald sie 2–3 cm groß sind. Blattstecklinge: ein ganzes, gesundes Blatt seitlich abdrehen, 2–5 Tage antrocknen lassen und auf trockene Sukkulentenerde legen, nicht eingraben; nach 2–3 Wochen bilden sich Wurzeln. Lang gewordene Rosetten köpfen, antrocknen lassen und neu einsetzen.",
+      "tips": [
+        "Die bläulich-weiße Wachsschicht nicht abwischen: Sie wächst nicht nach und schützt vor Sonne.",
+        "Vertrocknete untere Blätter entfernen, damit sich dort keine Schädlinge und Pilze halten.",
+        "Im Sommer darf sie an einen sonnigen, regengeschützten Platz ins Freie; vor dem ersten Frost wieder hereinholen.",
+        "Verblühte Blütenstiele an der Basis abschneiden.",
+        "Den Topf jede Woche eine Vierteldrehung drehen, dann bleibt die Rosette gleichmäßig."
+      ],
+      "problems": [
+        {
+          "symptom": "Untere Blätter glasig und weich, Stammbasis schwarz",
+          "cause": "Zu viel Wasser oder zu dichte Erde, Wurzelfäule",
+          "fix": "Austopfen, faule Teile wegschneiden, einige Tage antrocknen lassen, in trockene mineralische Erde setzen."
+        },
+        {
+          "symptom": "Blätter schrumpelig, Erde trocken",
+          "cause": "Zu wenig Wasser",
+          "fix": "Einmal durchdringend gießen."
+        },
+        {
+          "symptom": "Rosette flach und locker, Stiel sichtbar, Farbe verblasst",
+          "cause": "Zu wenig Licht, im Winter oft zusätzlich zu warm",
+          "fix": "Sonniger stellen; lange Rosetten köpfen und neu bewurzeln."
+        },
+        {
+          "symptom": "Braune, trockene Flecken auf der Sonnenseite",
+          "cause": "Sonnenbrand nach zu schnellem Wechsel in die Sonne oder Hitze hinter Glas",
+          "fix": "Langsam an Sonne gewöhnen, im Hochsommer mittags etwas vom Fenster abrücken."
+        },
+        {
+          "symptom": "Weiße, wattige Nester in den Blattachseln",
+          "cause": "Woll- oder Schmierläuse, oft im Winter",
+          "fix": "Isolieren, mit Alkohol (70 %) betupfen, bei Bedarf Neemöl."
+        },
+        {
+          "symptom": "Kleine grüne oder schwarze Insekten an den Blütenstielen",
+          "cause": "Blattläuse",
+          "fix": "Abspülen oder den Blütenstiel abschneiden; Seifenlösung nicht auf die Wachsschicht bringen."
+        },
+        {
+          "symptom": "Flecken auf den Blättern nach dem Gießen",
+          "cause": "Wasser auf den Blättern, hartes oder fluoridhaltiges Wasser",
+          "fix": "Nur auf die Erde gießen, Regenwasser verwenden."
+        },
+        {
+          "symptom": "Blätter fallen nach dem Gießen ab",
+          "cause": "Kaltes Gießwasser oder nass und kalt zugleich",
+          "fix": "Zimmerwarmes Wasser nehmen, im Winter nur sparsam gießen."
+        }
+      ]
+    },
+    "en": {
+      "summary": "Small, bluish-white rosette succulent from Mexico with a red leaf margin and yellow flowers. It needs as much sun as possible, very little water and ideally a cool, dry winter rest. The most common mistakes are too much water and too little light.",
+      "watering": "Soak, then let it dry out completely: water again only when the soil is dry throughout the pot. Then water until it runs out at the bottom and empty the saucer. Water at the edge of the pot or from below, never into the rosette: standing water rots the heart and marks the waxy coating. Room-temperature rainwater or soft water is best. In summer about every 1–2 weeks, from October to February only every 3–4 weeks, just enough to keep the leaves from shrivelling. Some sources only let the top layer dry; most say completely dry, and PlantBrain follows the majority.",
+      "fertilizing": "From March to September about every 4 weeks with cactus or succulent fertiliser at half strength, only onto slightly moist soil. No feeding from October to February or in the first weeks after repotting.",
+      "temperature": "18–28 °C in summer; it takes warmth once it has slowly got used to the sun. In winter ideally cool at 5–15 °C in a bright spot: warm and dark makes it long and soft. It does not survive frost. PlantBrain warns below 10 °C. No source gives an upper limit, so PlantBrain uses its default of 28 °C. Do not place it above a radiator.",
+      "humidity": "Dry room air is ideal (about 30–50 %), so PlantBrain does not warn about dry air. Do not mist: humid, still air encourages fungal spots and rot. Air the room regularly.",
+      "light": "As bright and sunny as possible: right at a south or west window, without a curtain. An east window is only enough with several hours of direct sun. After winter and when moving it outdoors, get it used to direct sun over 1–3 weeks, or it gets sunburn. Too little light shows as a flat, loose rosette, a visible stem and a fading red margin. In winter choose the brightest spot in the house; a grow light helps.",
+      "repotting": "Repot young plants every spring, older ones every 2–3 years in spring (March to May), or when offsets reach the rim. Use mineral cactus soil (at least 40 % pumice, lava, grit or perlite) in an unglazed clay pot with a drainage hole, rather shallow and only slightly larger. Do not plant it deeper than before, and wait a few days before watering.",
+      "toxicity": "According to the ASPCA, echeverias such as E. glauca, E. derenbergii and E. elegans are non-toxic to cats, dogs and horses; E. pulidonis itself has no entry of its own. Large amounts can still cause vomiting. There is no information for people.",
+      "propagation": "Fastest from offsets in spring, once they are 2–3 cm across. Leaf cuttings: twist off a whole, healthy leaf, let it dry for 2–5 days and lay it on dry succulent soil without burying it; roots form after 2–3 weeks. Behead stretched rosettes, let them callus and replant them.",
+      "tips": [
+        "Do not wipe off the bluish-white waxy coating: it does not grow back and protects against sun.",
+        "Remove dried lower leaves so pests and fungi cannot settle there.",
+        "In summer it may go outdoors to a sunny spot sheltered from rain; bring it in before the first frost.",
+        "Cut off faded flower stalks at the base.",
+        "Give the pot a quarter turn every week so the rosette stays even."
+      ],
+      "problems": [
+        {
+          "symptom": "Lower leaves glassy and soft, stem base black",
+          "cause": "Too much water or too dense soil, root rot",
+          "fix": "Unpot, cut away rotten parts, let it callus for a few days, replant in dry mineral soil."
+        },
+        {
+          "symptom": "Shrivelled leaves, dry soil",
+          "cause": "Too little water",
+          "fix": "Water thoroughly once."
+        },
+        {
+          "symptom": "Flat, loose rosette, visible stem, fading colour",
+          "cause": "Too little light, in winter often also too warm",
+          "fix": "Move it somewhere sunnier; behead stretched rosettes and re-root them."
+        },
+        {
+          "symptom": "Brown, dry patches on the sunny side",
+          "cause": "Sunburn after a too quick move into sun, or heat behind glass",
+          "fix": "Get it used to sun slowly; in high summer move it back from the window at midday."
+        },
+        {
+          "symptom": "White, cottony clusters in the leaf axils",
+          "cause": "Mealybugs, often in winter",
+          "fix": "Isolate, dab with alcohol (70 %), use neem oil if needed."
+        },
+        {
+          "symptom": "Small green or black insects on the flower stalks",
+          "cause": "Aphids",
+          "fix": "Rinse them off or cut the flower stalk; keep soap solutions off the waxy coating."
+        },
+        {
+          "symptom": "Marks on the leaves after watering",
+          "cause": "Water on the leaves, hard or fluoridated water",
+          "fix": "Water only onto the soil, use rainwater."
+        },
+        {
+          "symptom": "Leaves drop after watering",
+          "cause": "Cold water, or wet and cold at the same time",
+          "fix": "Use room-temperature water and water sparingly in winter."
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": 1,
+      "tier": 1,
+      "title": "Echeveria pulidonis (Pulido's echeveria) - RHS Plant Profile",
+      "url": "https://www.rhs.org.uk/plants/6239/echeveria-pulidonis/details",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 2,
+      "tier": 1,
+      "title": "Echeveria - RHS genus guide",
+      "url": "https://www.rhs.org.uk/plants/echeveria",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 3,
+      "tier": 1,
+      "title": "Echeveria - North Carolina Extension Gardener Plant Toolbox",
+      "url": "https://plants.ces.ncsu.edu/plants/echeveria/",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 4,
+      "tier": 1,
+      "title": "Echeveria derenbergii - North Carolina Extension Gardener Plant Toolbox",
+      "url": "https://plants.ces.ncsu.edu/plants/echeveria-derenbergii/",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 5,
+      "tier": 2,
+      "title": "Toxic and Non-toxic Plants: Blue Echeveria - ASPCA",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/blue-echeveria",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 6,
+      "tier": 3,
+      "title": "Echeveria pulidonis care guide - Growli",
+      "url": "https://www.getgrowli.app/plant-care/echeveria-pulidonis",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 7,
+      "tier": 3,
+      "title": "Pulido's Echeveria - Care, Watering & Botanical ID Sheet - sukulentler.com",
+      "url": "https://sukulentler.com/en/species/echeveria-pulidonis",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 8,
+      "tier": 3,
+      "title": "Echeveria pflegen: Gießen, Winter, Vermehren - einfachpraktisch24",
+      "url": "https://einfachpraktisch24.com/garten/zimmerpflanzen/echeveria-pflege/",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 9,
+      "tier": 3,
+      "title": "Echeverien richtig pflegen - Pflanzenfreunde.com",
+      "url": "https://www.pflanzenfreunde.com/lexika/sukkulenten/echeverien.htm",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 10,
+      "tier": 3,
+      "title": "Echeveria Care Guide - Houseplant Atlas",
+      "url": "https://houseplantatlas.com/en/echeveria-care/",
+      "retrieved": "2026-12-31"
+    }
+  ]
+}

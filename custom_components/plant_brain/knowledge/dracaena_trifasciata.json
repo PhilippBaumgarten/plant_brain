@@ -5,12 +5,16 @@
   "synonyms": [
     "Sansevieria trifasciata"
   ],
+  "aliases": [
+    "Schwiegermutterzunge",
+    "Mother-in-law's tongue"
+  ],
   "common_names": {
     "de": "Bogenhanf",
     "en": "Snake plant"
   },
-  "reviewed": "2026-12-28",
-  "approved_by": "",
+  "reviewed": "2026-12-31",
+  "approved_by": "Philipp Baumgarten",
   "care": {
     "watering_group": {
       "evidence": [
@@ -19,25 +23,35 @@
           "value": "succulent"
         },
         {
-          "source": 2,
-          "value": "succulent",
-          "quote_short": "In spring to autumn allow the soil to dry between waterings."
-        },
-        {
           "source": 3,
           "value": "succulent"
         },
         {
+          "source": 7,
+          "value": "succulent"
+        },
+        {
+          "source": 8,
+          "value": "succulent"
+        },
+        {
+          "source": 10,
+          "value": "succulent"
+        },
+        {
+          "source": 11,
+          "value": "succulent"
+        },
+        {
           "source": 4,
-          "value": "succulent",
-          "quote_short": "allow the soil to dry completely between watering"
+          "value": "mostlydry"
         }
       ]
     },
     "growth_months": {
       "evidence": [
         {
-          "source": 1,
+          "source": 3,
           "value": [
             4,
             5,
@@ -45,29 +59,103 @@
             7,
             8,
             9
-          ],
-          "quote_short": "once a month through the growing season (April to September)"
+          ]
+        },
+        {
+          "source": 9,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 10,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
         }
       ]
     },
     "fertilize_interval_days": {
       "evidence": [
         {
-          "source": 1,
+          "source": 3,
           "value": 30
         },
         {
-          "source": 3,
+          "source": 10,
+          "value": 30
+        },
+        {
+          "source": 11,
           "value": 30
         }
       ]
     },
+    "winter_fertilize_interval_days": {
+      "value": null,
+      "status": "verified",
+      "sources": [
+        3,
+        9,
+        10
+      ],
+      "note": "no feeding in autumn and winter"
+    },
     "repot_interval_years": {
       "evidence": [
         {
+          "source": 11,
+          "value": 5
+        },
+        {
+          "source": 12,
+          "value": [
+            3,
+            5
+          ]
+        },
+        {
+          "source": 13,
+          "value": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "repot_months": {
+      "evidence": [
+        {
           "source": 3,
-          "value": 5,
-          "quote_short": "repotted with fresh potting media every 5 years or so"
+          "value": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "source": 9,
+          "value": [
+            3,
+            4
+          ]
+        },
+        {
+          "source": 13,
+          "value": [
+            2,
+            3
+          ]
         }
       ]
     },
@@ -75,19 +163,172 @@
       "evidence": [
         {
           "source": 1,
-          "value": 15
+          "value": 10
         },
         {
-          "source": 2,
+          "source": 4,
+          "value": 10
+        },
+        {
+          "source": 10,
           "value": 10
         }
       ]
     },
-    "temp_max_c": {
+    "humidity_min_pct": {
+      "value": null,
+      "status": "verified",
+      "sources": [
+        3,
+        1,
+        8
+      ],
+      "note": "likes low humidity: no reminder for dry air"
+    },
+    "temp_opt_min_c": {
       "evidence": [
         {
-          "source": 1,
+          "source": 3,
+          "value": 15
+        },
+        {
+          "source": 7,
+          "value": 21
+        }
+      ]
+    },
+    "temp_opt_max_c": {
+      "evidence": [
+        {
+          "source": 3,
           "value": 24
+        },
+        {
+          "source": 7,
+          "value": 32
+        }
+      ]
+    }
+  },
+  "toxicity": {
+    "cats": "toxic",
+    "dogs": "toxic",
+    "horses": "toxic",
+    "humans": "mildly_toxic",
+    "sources": [
+      5,
+      1,
+      7
+    ]
+  },
+  "guide": {
+    "de": {
+      "summary": "Der Bogenhanf ist eine der robustesten Zimmerpflanzen: Er speichert Wasser in den Blättern, verträgt Schatten und trockene Luft und wächst langsam. Wenn er eingeht, dann fast immer an zu viel Wasser.",
+      "watering": "Erst gießen, wenn die Erde im ganzen Topf trocken ist. Dann gründlich gießen, abtropfen lassen und den Untersetzer leeren. Nicht in die Blattrosette gießen, stehendes Wasser lässt sie faulen. Von Frühjahr bis Herbst etwa alle 2–4 Wochen, im Winter nur alle 4–8 Wochen und gerade so viel, dass die Blätter nicht schrumpeln; in warmen, geheizten Räumen etwas öfter als in kühlen. Zimmerwarmes, nicht zu hartes Wasser nehmen.",
+      "fertilizing": "Von März bzw. April bis August etwa einmal im Monat mit Kakteen- oder Grünpflanzendünger in halber Dosis. Im Herbst und Winter nicht düngen. Nach dem Umtopfen in frische Erde braucht er im selben Jahr keinen Dünger.",
+      "temperature": "Die RHS nennt 15–24 °C als ideal, die Iowa State University 21–32 °C – Wärme verträgt er also gut. Dauerhaft nicht unter 10 °C; PlantBrain warnt darunter. Eine feste Obergrenze nennt keine Quelle, deshalb gilt oben der PlantBrain-Standardwert von 28 °C. Kalte Zugluft im Winter und direkte Heizungsluft meiden. Im Sommer darf er nach langsamer Gewöhnung ins Freie, vor Nächten unter 10 °C wieder herein.",
+      "humidity": "Mag trockene Luft und kommt mit Heizungsluft gut zurecht, PlantBrain warnt deshalb nicht bei trockener Luft. Nicht besprühen und nicht ins feuchte Bad stellen. Gute Luftbewegung, aber keine kalte Zugluft.",
+      "light": "Hell bis leicht schattig. Er verträgt auch dunkle Ecken, wächst dort aber sehr langsam, und die Blattzeichnung wird blasser. Morgen- oder Abendsonne ist gut; heiße Mittagssonne im Sommer kann Brandflecken machen. Nach einem dunklen Platz langsam an mehr Licht gewöhnen. Jede Fensterrichtung passt; am Südfenster im Sommer etwas zurückstellen.",
+      "repotting": "Er steht gern eng im Topf. Etwa alle 3–5 Jahre im Frühjahr (März/April) umtopfen, oder wenn Wurzeln den Topf verformen oder unten herauswachsen. Einen schweren, breiten Ton- oder Terrakottatopf mit Abzugsloch wählen, nur wenig größer, damit hohe Pflanzen nicht kippen. Kakteenerde oder Blumenerde mit Splitt (etwa 2:1). Nach dem Umtopfen einige Tage nicht gießen.",
+      "toxicity": "Giftig für Katzen und Hunde (ASPCA), laut NC State auch für Pferde und in geringem Maß für Menschen. Saponine in allen Pflanzenteilen verursachen Übelkeit, Erbrechen und Durchfall. Der Saft kann die Haut reizen: beim Schneiden Handschuhe tragen.",
+      "propagation": "Am besten durch Teilung des Wurzelstocks im Frühjahr (März bis Mai) – nur so bleibt der gelbe Rand panaschierter Sorten wie 'Laurentii' erhalten. Blattstecklinge: 5–10 cm lange Blattstücke 1–2 Tage antrocknen lassen und mit der unteren Seite nach unten in sandige Erde stecken; sie wurzeln warm in einigen Wochen, verlieren aber die Randzeichnung.",
+      "tips": [
+        "Den Topf bei jedem Gießen eine Vierteldrehung drehen, damit er nicht schief wächst.",
+        "Beschädigte Blätter mit Handschuhen am Ansatz abschneiden.",
+        "Ältere, eng stehende Pflanzen blühen manchmal mit duftenden, klebrigen Blüten; den Blütenstiel danach abschneiden.",
+        "Langsames Wachstum ist normal und kein Pflegefehler; er kann über 20 Jahre alt werden.",
+        "Im Winter lieber einmal zu wenig gießen als einmal zu viel."
+      ],
+      "problems": [
+        {
+          "symptom": "Weiche, matschige Basis, die Pflanze kippt oder fällt zusammen",
+          "cause": "Zu viel Wasser, Wurzelfäule",
+          "fix": "Abtrocknen lassen, austopfen, faule Teile wegschneiden; gesunde Stücke neu bewurzeln."
+        },
+        {
+          "symptom": "Gelbe Blätter",
+          "cause": "Zu viel Wasser oder schlechter Wasserabzug",
+          "fix": "Erst gießen, wenn alles trocken ist; Topf mit Abzugsloch, Untersetzer leeren."
+        },
+        {
+          "symptom": "Einzelne Blätter knicken um oder hängen",
+          "cause": "Zu wenig Licht oder zu nass",
+          "fix": "Heller stellen, abtrocknen lassen, Blätter mit einem Ring oder Stab stützen."
+        },
+        {
+          "symptom": "Runzelige, schrumpelige Blätter",
+          "cause": "Zu wenig Wasser, auch im Winter",
+          "fix": "Gründlich gießen; im Winter so viel, dass die Blätter fest bleiben."
+        },
+        {
+          "symptom": "Helle oder braune Brandflecken",
+          "cause": "Heiße Mittagssonne oder ein zu schneller Wechsel ins Helle",
+          "fix": "Mittags beschatten und langsam an mehr Licht gewöhnen."
+        },
+        {
+          "symptom": "Braune Flecken auf den Blättern",
+          "cause": "Staunässe, zu viel Dünger oder sehr hartes Wasser",
+          "fix": "Weniger gießen und düngen, die Erde gelegentlich mit weichem Wasser durchspülen."
+        },
+        {
+          "symptom": "Weiße Wattebäusche am Blattgrund oder feine helle Sprenkel",
+          "cause": "Wollläuse; bei Wärme und trockener Luft Spinnmilben",
+          "fix": "Regelmäßig kontrollieren, befallene Stellen abtupfen, bei Bedarf mit Seifenlösung behandeln."
+        }
+      ]
+    },
+    "en": {
+      "summary": "The snake plant is one of the toughest houseplants: it stores water in its leaves, tolerates shade and dry air and grows slowly. When it dies, it is almost always from too much water.",
+      "watering": "Water only when the soil is dry throughout the pot. Then water thoroughly, let it drain and empty the saucer. Do not pour water into the leaf rosette, standing water rots it. From spring to autumn about every 2–4 weeks, in winter only every 4–8 weeks and just enough to keep the leaves from shrivelling; in warm, heated rooms a little more often than in cool ones. Use room-temperature water that is not too hard.",
+      "fertilizing": "From March or April to August about once a month with cactus or houseplant fertiliser at half strength. No feeding in autumn and winter. After repotting into fresh soil it needs no fertiliser that year.",
+      "temperature": "The RHS gives 15–24 °C as ideal, Iowa State University 21–32 °C, so it copes well with warmth. Not below 10 °C for long; PlantBrain warns below that. No source gives a fixed upper limit, so PlantBrain uses its default of 28 °C. Avoid cold draughts in winter and direct heating air. In summer it may go outdoors after slow hardening off; bring it in before nights below 10 °C.",
+      "humidity": "Likes dry air and copes well with heating air, so PlantBrain does not warn about dry air. Do not mist it and keep it out of steamy bathrooms. Good air movement, but no cold draughts.",
+      "light": "Bright to lightly shaded. It also tolerates dark corners, but grows very slowly there and the leaf pattern fades. Morning or evening sun is fine; hot midday sun in summer can scorch it. After a dark spot, get it used to more light slowly. Any window direction works; at a south window move it back a little in summer.",
+      "repotting": "It likes a snug pot. Repot about every 3–5 years in spring (March/April), or when roots deform the pot or grow out of the bottom. Choose a heavy, wide clay or terracotta pot with a drainage hole, only slightly larger, so tall plants do not tip over. Use cactus soil or potting soil mixed with grit (about 2:1). Do not water for a few days after repotting.",
+      "toxicity": "Toxic to cats and dogs (ASPCA); according to NC State also to horses and mildly to people. Saponins in all parts cause nausea, vomiting and diarrhoea. The sap can irritate skin: wear gloves when cutting.",
+      "propagation": "Best by dividing the rhizome in spring (March to May); only this keeps the yellow edge of variegated cultivars such as 'Laurentii'. Leaf cuttings: let 5–10 cm leaf sections dry for 1–2 days and push them bottom end down into sandy soil; they root in a few warm weeks but lose the edge pattern.",
+      "tips": [
+        "Give the pot a quarter turn at every watering so it does not grow lopsided.",
+        "Cut damaged leaves off at the base, wearing gloves.",
+        "Older, pot-bound plants sometimes flower with fragrant, sticky flowers; cut off the stalk afterwards.",
+        "Slow growth is normal and not a care mistake; it can live for more than 20 years.",
+        "In winter, water once too little rather than once too much."
+      ],
+      "problems": [
+        {
+          "symptom": "Soft, mushy base, the plant leans or collapses",
+          "cause": "Too much water, root rot",
+          "fix": "Let it dry, unpot, cut away rotten parts; re-root healthy pieces."
+        },
+        {
+          "symptom": "Yellow leaves",
+          "cause": "Too much water or poor drainage",
+          "fix": "Water only when everything is dry; use a pot with a drainage hole and empty the saucer."
+        },
+        {
+          "symptom": "Single leaves bend over or hang",
+          "cause": "Too little light or too wet",
+          "fix": "Move it somewhere brighter, let it dry, support leaves with a ring or stake."
+        },
+        {
+          "symptom": "Wrinkled, shrivelled leaves",
+          "cause": "Too little water, also in winter",
+          "fix": "Water thoroughly; in winter give enough to keep the leaves firm."
+        },
+        {
+          "symptom": "Pale or brown scorch marks",
+          "cause": "Hot midday sun or a too quick move into bright light",
+          "fix": "Shade it at midday and get it used to more light slowly."
+        },
+        {
+          "symptom": "Brown spots on the leaves",
+          "cause": "Waterlogging, too much fertiliser or very hard water",
+          "fix": "Water and feed less, flush the soil with soft water now and then."
+        },
+        {
+          "symptom": "White cottony tufts at the leaf base or fine pale speckles",
+          "cause": "Mealybugs; spider mites in warm, dry conditions",
+          "fix": "Check regularly, dab affected spots, treat with a soap solution if needed."
         }
       ]
     }
@@ -96,30 +337,93 @@
     {
       "id": 1,
       "tier": 1,
-      "title": "How to grow sansevierias / RHS Growing Guide",
-      "url": "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
-      "retrieved": "2026-12-28"
+      "title": "Dracaena trifasciata - North Carolina Extension Gardener Plant Toolbox",
+      "url": "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/",
+      "retrieved": "2026-12-31"
     },
     {
       "id": 2,
       "tier": 1,
-      "title": "Dracaena trifasciata - North Carolina Extension Gardener Plant Toolbox (NC State Extension)",
-      "url": "https://plants.ces.ncsu.edu/plants/dracaena-trifasciata/",
-      "retrieved": "2026-12-28"
+      "title": "Dracaena trifasciata - Missouri Botanical Garden Plant Finder",
+      "url": "https://plantfinder.mobot.org/PlantFinderDetails.aspx?taxonid=458447&isprofile=0",
+      "retrieved": "2026-12-31"
     },
     {
       "id": 3,
+      "tier": 1,
+      "title": "How to grow sansevierias - RHS Growing Guide",
+      "url": "https://www.rhs.org.uk/plants/sansevieria/growing-guide",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 4,
+      "tier": 1,
+      "title": "Sansevieria - RHS Plant Guide",
+      "url": "https://www.rhs.org.uk/plants/sansevieria",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 5,
+      "tier": 2,
+      "title": "Toxic and Non-toxic Plants: Snake Plant - ASPCA",
+      "url": "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/snake-plant",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 6,
+      "tier": 1,
+      "title": "Exciting Houseplant Selections for Beginners - Clemson HGIC",
+      "url": "https://hgic.clemson.edu/exciting-houseplant-selections-for-beginners/",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 7,
+      "tier": 1,
+      "title": "Yard and Garden: Caring for Sansevieria - Iowa State University Extension",
+      "url": "https://www.extension.iastate.edu/guthrie/yard-and-garden-caring-sansevieria",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 8,
+      "tier": 1,
+      "title": "Mother-in-Law Tongue - Illinois Extension Houseplants",
+      "url": "https://extension.illinois.edu/houseplants/mother-law-tongue",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 9,
+      "tier": 3,
+      "title": "Bogenhanf pflegen: Umtopfen, Düngen & Co. - Plantura",
+      "url": "https://www.plantura.garden/zimmerpflanzen/bogenhanf/bogenhanf-pflegen",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 10,
+      "tier": 3,
+      "title": "Snake Plant Care - The Old Farmer's Almanac",
+      "url": "https://www.almanac.com/plant/snake-plants",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 11,
       "tier": 1,
       "title": "Snake Plants as Houseplants - Penn State Extension",
       "url": "https://extension.psu.edu/sansevieria-a-forgiving-low-maintenance-houseplant",
       "retrieved": "2026-12-28"
     },
     {
-      "id": 4,
-      "tier": 1,
-      "title": "Mother-in-Law Tongue | Houseplants | Illinois Extension",
-      "url": "https://extension.illinois.edu/houseplants/mother-law-tongue",
-      "retrieved": "2026-12-28"
+      "id": 12,
+      "tier": 3,
+      "title": "When to Repot Snake Plant - wikiHow",
+      "url": "https://www.wikihow.life/When-to-Repot-Snake-Plant",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 13,
+      "tier": 3,
+      "title": "When is the Best Time to Replant a Snake Plant? - Simplify Gardening",
+      "url": "https://simplifygardening.com/when-to-replant-my-snake-plant/",
+      "retrieved": "2026-12-31"
     }
   ]
 }

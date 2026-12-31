@@ -12,9 +12,10 @@ from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfIrradiance, Un
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import SUBENTRY_PLANT
+from .const import CARE_GUIDE_ATTRIBUTES, SUBENTRY_PLANT
 from .coordinator import PlantCoordinator
 from .entity import HubEntity, PlantEntity
+from .knowledge_store import ui_language
 from .runtime import HubCoordinator, PlantBrainConfigEntry
 
 PARALLEL_UPDATES = 0
@@ -74,14 +75,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlantBrainConfigEntry,
                             async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     runtime = entry.runtime_data
     async_add_entities([PlantsToWaterSensor(runtime.hub), OutdoorLightSensor(runtime.hub),
-                        HeatingDemandSensor(runtime.hub)])
+                        EstimatedHeatingPowerSensor(runtime.hub)])
     for sid, coordinator in runtime.plants.items():
         if entry.subentries[sid].subentry_type == SUBENTRY_PLANT:
-            async_add_entities([PlantSensor(coordinator, d) for d in SENSORS], config_subentry_id=sid)
+            async_add_entities([(CareProfileSensor if d.key == "data_quality" else PlantSensor)(coordinator, d)
+                                for d in SENSORS], config_subentry_id=sid)
 
 
 class PlantSensor(PlantEntity, SensorEntity):
     entity_description: PlantSensorDescription
+    # change with every update or are long: kept out of the recorder (the values have sensors of their own)
+    _unrecorded_attributes = frozenset({
+        "history", "room_temperature", "room_humidity", "outdoor_temperature", "forecast_max_today",
+        "radiator_heat", "room_value", "direct_sun_through_window_w_m2", "today_so_far"})
 
     def __init__(self, coordinator: PlantCoordinator, description: PlantSensorDescription) -> None:
         super().__init__(coordinator, description.key)
@@ -114,24 +120,21 @@ class PlantSensor(PlantEntity, SensorEntity):
         if key == "light":
             return {"source": d["light_source"], "direct_sun_through_window_w_m2": d["sun_beam_w"],
                     "room_illuminance_sources": room.illuminance.sources if room else []}
-        if key == "data_quality":
-            p = c.profile
-            return {"botanical_name": c.botanical.canonical if c.botanical else None,
-                    "name_precision": c.botanical.precision if c.botanical else None,
-                    "name_check": c.taxon.get("status"), "accepted_name": c.taxon.get("accepted_name"),
-                    "family": c.taxon.get("family"), "gbif_key": c.taxon.get("gbif_key"),
-                    "species_file": p.species_id, "species_file_match": c.match_level,
-                    "species_file_name": p.botanical_name,
-                    "watering_group": p.get("watering_group"), "threshold": d["threshold"],
-                    "field_quality": p.quality, "notes": p.notes, "agreeing_sources": p.agreeing,
-                    "reviewed": p.reviewed, "approved_by": p.approved_by,
-                    "sources": [{"id": s.get("id"), "title": s.get("title"), "url": s.get("url"),
-                                 "tier": s.get("tier")} for s in p.sources]}
         if key == "dli":
             return {"today_so_far": d["dli_today"], "history_7d": c.s["dli_hist"]}
         if key == "learning_factor":
             return {"feedback": c.s.get("feedback", [])}
         return None
+
+
+class CareProfileSensor(PlantSensor):
+    """Care profile: the state says how well the values are backed, the attributes hold the care guide."""
+
+    _unrecorded_attributes = frozenset(CARE_GUIDE_ATTRIBUTES)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        return self.coordinator.care_guide(ui_language(self.hass))
 
 
 # ---------------------------------------------------------------- hub
@@ -159,11 +162,17 @@ class PlantsToWaterSensor(HubEntity, SensorEntity):
 
 
 class OutdoorLightSensor(HubEntity, SensorEntity):
-    """Global horizontal irradiance used by the light model (measured or estimated)."""
+    """Global horizontal irradiance used by the light model (measured or estimated).
+
+    With an irradiance sensor (like DWD "Sun irradiance") the value is a copy of it, so this is a diagnostic
+    entity, off by default: it shows which sources the light model found and uses.
+    """
 
     _attr_device_class = SensorDeviceClass.IRRADIANCE
     _attr_native_unit_of_measurement = UnitOfIrradiance.WATTS_PER_SQUARE_METER
     _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
 
     def __init__(self, coordinator: HubCoordinator) -> None:
         super().__init__(coordinator, "outdoor_light")
@@ -182,15 +191,18 @@ class OutdoorLightSensor(HubEntity, SensorEntity):
                 "sources": snap.sources}
 
 
-class HeatingDemandSensor(HubEntity, SensorEntity):
-    """Estimated heat load from the outdoor temperature (used where no thermostat is known)."""
+class EstimatedHeatingPowerSensor(HubEntity, SensorEntity):
+    """Heating power of the radiators estimated from the outdoor temperature (used where no thermostat is known).
+
+    0 % at the heating limit temperature, 100 % at the coldest design day; 0 outside the heating period.
+    """
 
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator: HubCoordinator) -> None:
-        super().__init__(coordinator, "heating_demand")
+        super().__init__(coordinator, "estimated_heating_power")
 
     @property
     def native_value(self) -> int:

@@ -15,6 +15,7 @@ Repotting (same spot, new pot and/or fresh substrate)
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 
 from .model import k_after_repot
@@ -67,3 +68,18 @@ def apply_repot(s: dict[str, Any], when: str, *, watered: bool, threshold: float
     s.get("snooze", {}).pop("repot", None)
     s["due"] = [t for t in s.get("due", []) if t != "repot"]
     log_event(s, when, "repotted", pot_from=pot_from, pot_to=pot_to, watered=watered)
+
+
+def owned_statistic_ids(entries: Iterable[Any], platform: str, prefixes: Iterable[str]) -> list[str]:
+    """Entity IDs of sensors of `platform` whose unique ID starts with one of the prefixes.
+
+    Unique IDs are "<subentry id>_<key>" for plants and "<entry id>_<key>" for the hub, so the
+    prefixes select exactly the sensors of deleted plants (or of the whole entry). Only sensors have
+    long-term statistics. `entries` are registry entries, also deleted ones (entity_id, platform,
+    unique_id, domain).
+    """
+    starts = tuple(f"{p}_" for p in prefixes if p)
+    if not starts:
+        return []
+    return sorted({e.entity_id for e in entries
+                   if e.platform == platform and e.domain == "sensor" and str(e.unique_id).startswith(starts)})

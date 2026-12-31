@@ -13,7 +13,9 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import CoreState, Event, HomeAssistant, callback
-from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, issue_registry as ir
+from homeassistant.helpers import (
+    area_registry as ar, device_registry as dr, entity_registry as er, issue_registry as ir,
+)
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
@@ -23,18 +25,18 @@ from .const import (
     COLD_DRAFT_OUTDOOR_C, COLD_WINDOW_OUTDOOR_C, CONF_BOTANICAL, CONF_COVER, CONF_GROW_LIGHT, CONF_GROW_PPFD,
     CONF_HUMIDITY, CONF_ILLUMINANCE, CONF_LAST_FERTILIZED, CONF_LAST_REPOTTED, CONF_LAST_WATERED,
     CONF_LIGHT_FACTOR, CONF_LOCATION_AREA, CONF_PLACEMENT, CONF_POT_DIAMETER, CONF_POT_MATERIAL,
-    CONF_RADIATOR_OFFSET, CONF_SPECIES, CONF_STRICT, CONF_TAXON, CONF_TEMP, CONF_TRANSMISSION,
-    CONF_WATERING_GROUP, CONF_WINDOW_DIRECTION, DEFAULT_RADIATOR_OFFSET, DEFAULT_TRANSMISSION, DOMAIN,
-    HEAT_FORECAST_C, PLANT_ENTITY_KEYS, RADIATOR_ACTIVE, SNOOZE_DEFAULT_H, STORAGE_VERSION,
-    SUN_RISK_DIRECTIONS, UPDATE_MINUTES,
+    CONF_RADIATOR_OFFSET, CONF_SPECIES, CONF_STRICT, CONF_TEMP, CONF_TRANSMISSION, CONF_WATERING_GROUP,
+    CONF_WINDOW_DIRECTION, DEFAULT_RADIATOR_OFFSET, DEFAULT_TRANSMISSION, DOMAIN, HEAT_FORECAST_C,
+    PLANT_ENTITY_KEYS, RADIATOR_ACTIVE, SNOOZE_DEFAULT_H, SOIL_NOT_WATERED, STORAGE_VERSION, SUN_RISK_DIRECTIONS,
+    UPDATE_MINUTES
 )
-from .knowledge import CareProfile, build_profile
+from .knowledge import CORE_KEYS, TOXICITY_GROUPS, CareProfile, build_profile
 from .lifecycle import apply_move, apply_repot, location_fingerprint, log_event
 from .microclimate import (
     OUTDOOR_PLACEMENTS, WINDOW_PLACEMENTS, drain_boost, local_climate, rain_refill_pct, smooth,
 )
+from .names import clean, match_entry
 from .rooms import RoomReader, RoomReadings
-from .taxonomy import match_species, try_parse
 
 if TYPE_CHECKING:
     from .outdoor import OutdoorSnapshot
@@ -49,6 +51,8 @@ ENV_ON_MIN = 60             # a climate problem must last this long before it co
 ENV_OFF_MIN = 120           # ... and must be gone this long before it clears
 ENV_REPEAT_H = 72           # the same problem is announced again at most every 3 days
 HYST_TEMP_K, HYST_RH = 0.5, 3.0
+SAVE_DELAY_S = 30           # after an action, a new task or a move
+ROUTINE_SAVE_S = 3600       # routine updates: one write per hour (after a crash the gap is integrated again)
 CALIBRATION_CHECK_DAYS = 42  # until the first soil feedback: ask to check the soil at the latest after 6 weeks
 INSTANT_FAMILIES = frozenset({"draft", "sun", "night"})
 
@@ -84,15 +88,14 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.device_id = device_id
         self.cfg: dict[str, Any] = dict(subentry.data)
         kb = runtime.kb
-        self.botanical = try_parse(self.cfg.get(CONF_BOTANICAL))
-        self.taxon: dict[str, Any] = self.cfg.get(CONF_TAXON) or {}
-        self.species_id, self.match_level = match_species(
-            kb, self.botanical, self.taxon.get("accepted_name"), self.cfg.get(CONF_SPECIES))
+        self.botanical: str = clean(self.cfg.get(CONF_BOTANICAL))
+        self.species_id, self.match_level = match_entry(kb, self.botanical, self.cfg.get(CONF_SPECIES))
         self.profile: CareProfile = build_profile(
             kb.get(self.species_id) if self.species_id else None,
             self.cfg.get(CONF_WATERING_GROUP, "topdry"), self.cfg.get(CONF_STRICT, True))
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{self.subentry_id}")
         self.s: dict[str, Any] = {}
+        self._save_due: datetime | None = None
         self.reader = RoomReader(hass, _LOGGER, subentry.title)
         self.room: RoomReadings | None = None
         self._task_listeners: list[TaskListener] = []
@@ -170,11 +173,20 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # watered before today: start from the watering date (catch-up runs on the first refresh)
         self.s["last_update"] = self.s["last_watered"]
 
-    def _save(self) -> None:
-        self._store.async_delay_save(lambda: self.s, 30)
+    def _save(self, delay: float = SAVE_DELAY_S) -> None:
+        """Delayed write; an earlier pending write is kept (Home Assistant restarts the delay on every call)."""
+        due = dt_util.utcnow() + timedelta(seconds=delay)
+        if self._save_due is None or due < self._save_due:
+            self._save_due = due
+            self._store.async_delay_save(self._stored, delay)
+
+    def _stored(self) -> dict[str, Any]:
+        self._save_due = None
+        return self.s
 
     async def async_flush(self) -> None:
         """Write state now (unload/reload)."""
+        self._save_due = None
         await self._store.async_save(self.s)
 
     @callback
@@ -288,6 +300,7 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         now = dt_util.utcnow()
         snap = await self.runtime.outdoor.async_snapshot()
+        marks = (self.s.get("location"), self.s["due"], self.s["env_prev"])
         area_id = self.area_id
         fingerprint = location_fingerprint(area_id, self.placement, self.window_direction,
                                            float(self.cfg.get(CONF_LIGHT_FACTOR, 1.0)))
@@ -344,13 +357,13 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         self._check_sources()
         self._check_location(area_id)
-        data = self._derive(now, snap, room, t_loc, rh_loc, vpd, self._dli_avg(), rate, ppfd)
+        data = self._derive(now, snap, room, t_loc, rh_loc, vpd, self._dli_avg(), rate)
         data.update(room=self.area_name(area_id), area_id=area_id, light_source=light_src,
                     heat=round(self.s["heat"] or 0.0, 2), heat_source=heat_origin,
                     sun_beam_w=round(beam, 1), ppfd=round(ppfd, 1) if ppfd is not None else None)
         self._announce_new_tasks(data)
-        self._save()
-        self.runtime.async_plant_updated()
+        changed = marks != (self.s.get("location"), self.s["due"], self.s["env_prev"])
+        self._save(SAVE_DELAY_S if changed else ROUTINE_SAVE_S)
         return data
 
     def _snoozed(self, task: str, now: datetime) -> bool:
@@ -366,13 +379,15 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         t_room, rh_room, t_out = room.temperature.value, room.humidity.value, snap.temperature
         tmin, tmax, hmin = p.get("temp_min_c"), p.get("temp_max_c"), p.get("humidity_min_pct")
         out: dict[str, tuple[bool, bool, str]] = {}
-        if t_loc is not None:
+        # a limit set to null in the care guide means: no reminder for it (the plant tolerates it)
+        if t_loc is not None and tmin is not None:
             window_cold = (place in WINDOW_PLACEMENTS and t_room is not None and t_room >= tmin
                            and t_out is not None and t_out < COLD_WINDOW_OUTDOOR_C)
             out["cold"] = (t_loc < tmin, t_loc >= tmin + HYST_TEMP_K, "cold_window" if window_cold else "too_cold")
+        if t_loc is not None and tmax is not None:
             hot_by_radiator = radiator and (t_room is None or t_room <= tmax + HYST_TEMP_K)
             out["hot"] = (t_loc > tmax, t_loc <= tmax - HYST_TEMP_K, "radiator_heat" if hot_by_radiator else "too_hot")
-        if rh_loc is not None:
+        if rh_loc is not None and hmin is not None:
             dry_by_radiator = radiator and (rh_room is None or rh_room >= hmin - HYST_RH)
             out["dry"] = (rh_loc < hmin, rh_loc >= hmin + HYST_RH,
                           "radiator_dry_air" if dry_by_radiator else "air_too_dry")
@@ -389,7 +404,8 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         sun = (place in WINDOW_PLACEMENTS and self.window_direction in SUN_RISK_DIRECTIONS
                and snap.forecast_max is not None and snap.forecast_max >= HEAT_FORECAST_C)
         out["sun"] = (sun, not sun, "heat_sun_risk")
-        night = (place in OUTDOOR_PLACEMENTS and snap.forecast_min is not None and snap.forecast_min < tmin)
+        night = (place in OUTDOOR_PLACEMENTS and tmin is not None and snap.forecast_min is not None
+                 and snap.forecast_min < tmin)
         out["night"] = (night, not night, "cold_night_ahead")
         return out
 
@@ -420,8 +436,7 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return [st["label"] for st in states.values() if st["active"]]
 
     def _derive(self, now: datetime, snap: OutdoorSnapshot, room: RoomReadings, t_loc: float | None,
-                rh_loc: float | None, vpd: float | None, dli: float | None, rate: float,
-                ppfd: float | None) -> dict[str, Any]:
+                rh_loc: float | None, vpd: float | None, dli: float | None, rate: float) -> dict[str, Any]:
         p = self.profile
         group = model.GROUPS[p.get("watering_group")]
         month = dt_util.now().month
@@ -485,7 +500,8 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "drain_pct_day": round(rate * 24, 2), "next_watering": next_water,
             "next_fertilizing": next_fert, "next_repot": next_repot,
             "repot_unknown": lr is None, "fertilize_pause": pause, "environment": env,
-            "calibration_check": calibration_check, "check_soil": check_due and self.s["moisture"] > group.threshold_pct,
+            "calibration_check": calibration_check,
+            "check_soil": check_due and self.s["moisture"] > group.threshold_pct,
             "vpd": r(vpd, 2), "dli": r(dli, 2), "dli_today": round(self.s["dli_today"], 2),
             "temperature": r(t_loc), "humidity": r(rh_loc),
             "room_temperature": r(room.temperature.value), "room_humidity": r(room.humidity.value),
@@ -519,10 +535,12 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         base = {"device_id": self.device_id, "plant": self.plant_name, "room": data.get("room")}
         for task in sorted(due - before):
             self._fire(task, {**base, "details": ["check_soil"] if task == "water" and data["check_soil"] else [],
-                              "last_repot_unknown": task == "repot" and data["repot_unknown"]})
+                              "last_repot_unknown": task == "repot" and data["repot_unknown"],
+                              **({"watering_group": self.profile.get("watering_group")} if task == "water" else {})})
         self.s["due"] = sorted(due)
         # location problems: per problem, when it becomes active, at most every ENV_REPEAT_H hours
-        active = {f for f, st in self.s.get("env", {}).items() if st["active"]} if data["tasks"]["environment"] else set()
+        active = ({f for f, st in self.s.get("env", {}).items() if st["active"]}
+                  if data["tasks"]["environment"] else set())
         previous = set(self.s.get("env_prev", []))
         announced: dict[str, str] = self.s.setdefault("env_announced", {})
         new = [f for f in sorted(active - previous)
@@ -553,8 +571,8 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.s["feedback"] = (self.s["feedback"] + [{
                 "t": now, "soil": soil_state, "predicted": round(self.s["moisture"], 1),
                 "k": round(self.s["k"], 3)}])[-20:]
-        if soil_state == "wet":   # still wet: not watered, just recalibrated
-            self.s["moisture"] = model.observed_level(group, "wet")
+        if soil_state in SOIL_NOT_WATERED:   # checked, not watered: the soil is where the user found it
+            self.s["moisture"] = model.observed_level(group, soil_state)
             log_event(self.s, now, "checked", soil=soil_state)
         else:
             self.s["moisture"] = 100.0
@@ -613,6 +631,39 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._save()
         await self.async_refresh()
 
+    def care_guide(self, language: str) -> dict[str, Any]:
+        """The care guide of this plant in one language (keys: CARE_GUIDE_ATTRIBUTES)."""
+        p = self.profile
+        v, t = p.values, p.texts(language)
+
+        def pair(low: str, high: str) -> list[Any] | None:
+            return [v[low], v[high]] if v.get(low) is not None and v.get(high) is not None else None
+
+        shown = (*CORE_KEYS, "winter_fertilize_interval_days", "repot_months", "temp_opt_min_c", "temp_opt_max_c",
+                 "humidity_opt_min_pct", "humidity_opt_max_pct")
+        return {
+            "botanical_name": self.botanical or None, "entry": p.species_id,
+            "entry_name": p.display_name(language), "match": self.match_level, "summary": t.get("summary"),
+            "watering": t.get("watering"), "watering_group": v["watering_group"],
+            "water_below_pct": model.GROUPS[v["watering_group"]].threshold_pct,
+            "fertilizing": t.get("fertilizing"), "fertilize_months": v["growth_months"],
+            "fertilize_interval_days": v["fertilize_interval_days"],
+            "winter_fertilize_interval_days": v["winter_fertilize_interval_days"],
+            "temperature": t.get("temperature"), "temperature_optimal_c": pair("temp_opt_min_c", "temp_opt_max_c"),
+            "temperature_limits_c": [v["temp_min_c"], v["temp_max_c"]],
+            "humidity": t.get("humidity"), "humidity_optimal_pct": pair("humidity_opt_min_pct", "humidity_opt_max_pct"),
+            "humidity_alert_below_pct": v["humidity_min_pct"],
+            "light": t.get("light"), "repotting": t.get("repotting"),
+            "repot_interval_years": v["repot_interval_years"], "repot_months": v["repot_months"],
+            "toxicity": t.get("toxicity"),
+            "toxic_to": {g: p.toxicity.get(g, "unknown") for g in TOXICITY_GROUPS} if p.toxicity else None,
+            "propagation": t.get("propagation"), "tips": list(t.get("tips") or []),
+            "problems": [dict(x) for x in t.get("problems") or []],
+            "value_quality": {k: p.quality.get(k, "default") for k in shown}, "notes": p.notes,
+            "reviewed": p.reviewed, "approved_by": p.approved_by,
+            "sources": [{"id": s.get("id"), "title": s.get("title"), "url": s.get("url")} for s in p.sources],
+        }
+
     def diagnostics(self) -> dict[str, Any]:
         p, room = self.profile, self.room
         return {"config": self.cfg, "state": self.s, "area_id": self.area_id,
@@ -623,9 +674,8 @@ class PlantCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "illuminance": room.illuminance.sources if room else [],
                     "window_contacts": room.windows if room else [],
                     "heating": room.heat_sources if room else []},
-                "identity": {"botanical_name": self.botanical.canonical if self.botanical else None,
-                             "precision": self.botanical.precision if self.botanical else None,
-                             "taxon": self.taxon, "species_id": self.species_id, "match_level": self.match_level},
+                "identity": {"botanical_name": self.botanical, "care_guide_entry": self.species_id,
+                             "match_level": self.match_level},
                 "profile": {"species_id": p.species_id, "values": p.values, "quality": p.quality,
                             "notes": p.notes, "agreeing_sources": p.agreeing, "data_quality": p.data_quality},
                 "unavailable_sources": sorted(self.reader.unavailable)}

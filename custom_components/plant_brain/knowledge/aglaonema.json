@@ -1,0 +1,481 @@
+{
+  "id": "aglaonema",
+  "botanical_name": "Aglaonema",
+  "rank": "genus",
+  "synonyms": [],
+  "aliases": [
+    "Chinese Evergreen",
+    "Kolbenfaden"
+  ],
+  "common_names": {
+    "de": "Kolbenfaden",
+    "en": "Chinese evergreen"
+  },
+  "reviewed": "2026-12-31",
+  "approved_by": "Philipp Baumgarten",
+  "care": {
+    "watering_group": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": "topdry"
+        },
+        {
+          "source": 4,
+          "value": "topdry"
+        },
+        {
+          "source": 5,
+          "value": "topdry"
+        },
+        {
+          "source": 6,
+          "value": "topdry"
+        },
+        {
+          "source": 7,
+          "value": "topdry"
+        },
+        {
+          "source": 3,
+          "value": "mostlydry"
+        }
+      ]
+    },
+    "growth_months": {
+      "evidence": [
+        {
+          "source": 3,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 4,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 5,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 7,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "fertilize_interval_days": {
+      "evidence": [
+        {
+          "source": 3,
+          "value": 30
+        },
+        {
+          "source": 4,
+          "value": 21
+        },
+        {
+          "source": 5,
+          "value": [
+            28,
+            42
+          ]
+        },
+        {
+          "source": 6,
+          "value": [
+            42,
+            56
+          ]
+        },
+        {
+          "source": 7,
+          "value": 30
+        }
+      ]
+    },
+    "winter_fertilize_interval_days": {
+      "value": null,
+      "status": "verified",
+      "sources": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "note": "no feeding from autumn to winter"
+    },
+    "repot_interval_years": {
+      "evidence": [
+        {
+          "source": 3,
+          "value": [
+            2,
+            3
+          ]
+        },
+        {
+          "source": 5,
+          "value": [
+            2,
+            3
+          ]
+        },
+        {
+          "source": 6,
+          "value": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "repot_months": {
+      "evidence": [
+        {
+          "source": 3,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "source": 5,
+          "value": [
+            3,
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    "temp_min_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 13
+        },
+        {
+          "source": 5,
+          "value": 15
+        },
+        {
+          "source": 6,
+          "value": 16
+        },
+        {
+          "source": 7,
+          "value": 13
+        }
+      ]
+    },
+    "temp_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 27
+        },
+        {
+          "source": 3,
+          "value": 27
+        },
+        {
+          "source": 5,
+          "value": 27
+        }
+      ]
+    },
+    "humidity_min_pct": {
+      "value": null,
+      "status": "verified",
+      "sources": [
+        1,
+        5
+      ],
+      "note": "tolerates ordinary, also dry room air: no reminder for dry air"
+    },
+    "temp_opt_min_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 20
+        },
+        {
+          "source": 3,
+          "value": 18
+        },
+        {
+          "source": 4,
+          "value": 18
+        },
+        {
+          "source": 5,
+          "value": 18
+        },
+        {
+          "source": 7,
+          "value": 20
+        }
+      ]
+    },
+    "temp_opt_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 27
+        },
+        {
+          "source": 3,
+          "value": 27
+        },
+        {
+          "source": 5,
+          "value": 27
+        },
+        {
+          "source": 7,
+          "value": 27
+        }
+      ]
+    },
+    "humidity_opt_min_pct": {
+      "evidence": [
+        {
+          "source": 3,
+          "value": 40
+        },
+        {
+          "source": 5,
+          "value": 50
+        }
+      ]
+    },
+    "humidity_opt_max_pct": {
+      "evidence": [
+        {
+          "source": 3,
+          "value": 60
+        },
+        {
+          "source": 5,
+          "value": 60
+        }
+      ]
+    }
+  },
+  "toxicity": {
+    "cats": "toxic",
+    "dogs": "toxic",
+    "horses": "toxic",
+    "humans": "irritant",
+    "sources": [
+      2,
+      1,
+      3,
+      4
+    ]
+  },
+  "guide": {
+    "de": {
+      "summary": "Robuste Blattpflanze aus den Tropenwäldern Südostasiens. Verträgt wenig Licht und normale Raumluft, reagiert aber empfindlich auf Kälte, Zugluft und nasse Erde. Rot und rosa gezeichnete Sorten wie 'Crete Flame' brauchen mehr Licht als grüne.",
+      "watering": "Gießen, wenn die oberen 2–5 cm der Erde trocken sind (Fingerprobe). Dann gründlich gießen, bis Wasser unten herausläuft, und den Untersetzer nach etwa 15 Minuten leeren. Zimmerwarmes, möglichst kalkarmes Wasser nehmen: Regenwasser oder abgestandenes Leitungswasser. Im Winter seltener prüfen (etwa alle 7–10 Tage), die Erde aber nie ganz austrocknen lassen. Lieber etwas zu trocken als zu nass: Von zu wenig Wasser erholt sie sich schneller als von Staunässe.",
+      "fertilizing": "Nur von März bis August düngen, etwa alle 3–4 Wochen mit Grünpflanzen-Flüssigdünger in halber Dosis, oder einmal im Frühjahr mit Langzeitdünger. Von September bis Februar nicht düngen. Zu viel Dünger verbrennt die Blattränder: lieber zu wenig als zu viel.",
+      "temperature": "Am wohlsten bei 18–27 °C. Unter etwa 15 °C entstehen Kälteschäden (dunkle, glasige Flecken, gelbe Blätter), unter 10 °C wird es kritisch. Im Winter nicht an die kalte Fensterscheibe, nicht in die Zugluft beim Lüften und nicht direkt über die Heizung stellen.",
+      "humidity": "Ideal sind etwa 45–60 % Luftfeuchte, normale Raumluft verträgt sie aber gut. PlantBrain warnt deshalb nicht bei trockener Luft. Bei braunen Blattspitzen im Heizwinter gelegentlich mit kalkarmem Wasser besprühen oder mehrere Pflanzen zusammenstellen. Sehr feuchte, stehende Luft fördert Mehltau.",
+      "light": "Hell bis halbschattig, aber ohne direkte Sonne – sie verbrennt die Blätter. Gut ist ein Platz an einem Nord- oder Ostfenster oder 1–2 m entfernt von einem Süd- oder Westfenster. Grüne Sorten kommen auch mit dunkleren Ecken zurecht; rote und rosa Sorten wie 'Crete Flame' brauchen den hellsten Platz ohne direkte Sonne, sonst werden sie grüner. Lange, dünne Triebe und blassere Farben zeigen Lichtmangel.",
+      "repotting": "Etwa alle 2–3 Jahre im Frühjahr (März bis Mai) umtopfen, oder wenn Wurzeln unten aus dem Topf wachsen. Einen nur wenig größeren, eher breiten als hohen Topf mit Abzugsloch und durchlässige, humusreiche Zimmerpflanzenerde wählen. Wegen des reizenden Pflanzensafts Handschuhe tragen.",
+      "toxicity": "Giftig für Katzen, Hunde und Pferde (ASPCA). Unlösliches Calciumoxalat reizt beim Kauen Maul, Zunge und Lippen; Folgen sind starkes Speicheln, Schluckbeschwerden und Erbrechen. Auch für Menschen nicht harmlos: Der Pflanzensaft reizt Haut und Schleimhäute. Außer Reichweite von Kindern und Haustieren stellen.",
+      "propagation": "Am einfachsten durch Teilung beim Umtopfen im Frühjahr; jedes Teilstück braucht eigene Wurzeln. Kindel an der Basis abtrennen, sobald sie eigene Wurzeln haben. Trieb- oder Kopfstecklinge (10–15 cm) bewurzeln in feuchter Anzuchterde an einem warmen, hellen Platz ohne direkte Sonne.",
+      "tips": [
+        "Blätter alle paar Wochen mit einem feuchten Tuch abwischen: Das entfernt Staub und Schädlinge.",
+        "Einzelne alte, gelbe Blätter unten sind normal. Ganz verblasste Blätter einfach abzupfen.",
+        "Beim Gießen die Blattunterseiten auf Spinnmilben, Woll- und Schildläuse prüfen; trockene Heizungsluft begünstigt sie.",
+        "Blüten junger Pflanzen kann man abschneiden, dann geht die Kraft ins Laub.",
+        "Genug Platz lassen: Die Blätter sollen nicht an die Wand drücken."
+      ],
+      "problems": [
+        {
+          "symptom": "Mehrere untere Blätter werden gleichzeitig gelb, die Erde riecht muffig",
+          "cause": "Zu viel Wasser oder Staunässe, beginnende Wurzelfäule",
+          "fix": "Erde abtrocknen lassen, Untersetzer leeren; bei fauligen Wurzeln umtopfen und braune Wurzeln abschneiden."
+        },
+        {
+          "symptom": "Ein einzelnes unteres Blatt vergilbt langsam",
+          "cause": "Normale Alterung",
+          "fix": "Warten, bis es ganz blass ist, dann abzupfen."
+        },
+        {
+          "symptom": "Dunkle, glasige oder fettig wirkende Flecken",
+          "cause": "Kälteschaden (unter etwa 13–15 °C, kalte Scheibe, Zugluft)",
+          "fix": "Wärmer stellen. Geschädigte Blätter erholen sich nicht; nach dem Neuaustrieb entfernen."
+        },
+        {
+          "symptom": "Braune, trockene Blattspitzen oder -ränder",
+          "cause": "Trockene Luft, Salze aus Dünger oder hartem Wasser, unregelmäßiges Gießen",
+          "fix": "Gleichmäßiger gießen, kalkarmes Wasser nehmen, weniger düngen, Erde gelegentlich durchspülen."
+        },
+        {
+          "symptom": "Bleiche oder verbrannte Flecken nur auf der Sonnenseite",
+          "cause": "Direkte Sonne",
+          "fix": "Schattiger stellen. Die Flecken bleiben, neue Blätter wachsen gesund nach."
+        },
+        {
+          "symptom": "Rote oder rosa Zeichnung verblasst, Triebe werden lang",
+          "cause": "Zu wenig Licht",
+          "fix": "Heller stellen, aber ohne direkte Sonne."
+        },
+        {
+          "symptom": "Blätter welken, die Erde ist ganz ausgetrocknet",
+          "cause": "Zu wenig Wasser",
+          "fix": "Gründlich gießen; einen sehr trockenen Ballen 10–15 Minuten in Wasser tauchen."
+        },
+        {
+          "symptom": "Weiße Wattebäusche, klebrige Flecken oder feine Gespinste",
+          "cause": "Wollläuse, Schildläuse oder Spinnmilben",
+          "fix": "Pflanze isolieren, Blätter abduschen und abwischen, Wollläuse mit Alkohol betupfen, bei Bedarf Zimmerpflanzenspray."
+        }
+      ]
+    },
+    "en": {
+      "summary": "Tough foliage plant from the tropical forests of South-East Asia. Copes with little light and ordinary room air, but dislikes cold, draughts and wet soil. Red and pink cultivars such as 'Crete Flame' need more light than green ones.",
+      "watering": "Water when the top 2–5 cm of soil are dry (finger test). Then water thoroughly until it runs out at the bottom, and empty the saucer after about 15 minutes. Use room-temperature, preferably soft water: rainwater or tap water left to stand. In winter check less often (about every 7–10 days), but never let the pot dry out completely. Slightly too dry is better than too wet: it recovers faster from too little water than from waterlogging.",
+      "fertilizing": "Feed only from March to August, about every 3–4 weeks with liquid houseplant fertiliser at half strength, or once in spring with slow-release fertiliser. No feeding from September to February. Too much fertiliser burns the leaf edges, so err on the weak side.",
+      "temperature": "Happiest at 18–27 °C. Below about 15 °C chilling damage appears (dark, glassy patches, yellow leaves); below 10 °C it becomes critical. In winter keep it away from cold window panes, out of draughts when airing and not directly above a radiator.",
+      "humidity": "About 45–60 % humidity is ideal, but ordinary room air is tolerated well, so PlantBrain does not warn about dry air. With brown leaf tips in the heating season, mist now and then with soft water or group plants together. Very humid, still air encourages powdery mildew.",
+      "light": "Bright to semi-shaded, but no direct sun, which scorches the leaves. A spot at a north or east window, or 1–2 m back from a south or west window, works well. Green cultivars cope with darker corners; red and pink cultivars such as 'Crete Flame' need the brightest spot without direct sun or they turn greener. Long, thin stems and fading colours show too little light.",
+      "repotting": "Repot about every 2–3 years in spring (March to May), or when roots grow out of the bottom. Choose a pot only slightly larger, wider rather than taller, with a drainage hole, and free-draining, humus-rich houseplant soil. Wear gloves because of the irritating sap.",
+      "toxicity": "Toxic to cats, dogs and horses (ASPCA). Insoluble calcium oxalate irritates mouth, tongue and lips when chewed, causing heavy drooling, trouble swallowing and vomiting. Not harmless for people either: the sap irritates skin and mucous membranes. Keep out of reach of children and pets.",
+      "propagation": "Easiest by division when repotting in spring; each piece needs its own roots. Separate offsets at the base once they have roots. Stem or tip cuttings (10–15 cm) root in moist seed compost in a warm, bright spot without direct sun.",
+      "tips": [
+        "Wipe the leaves with a damp cloth every few weeks: this removes dust and pests.",
+        "A single old, yellow leaf at the bottom is normal. Pull it off once it has faded completely.",
+        "When watering, check the leaf undersides for spider mites, mealybugs and scale; dry heating air favours them.",
+        "Flowers on young plants can be cut off, so the strength goes into the leaves.",
+        "Leave enough room: the leaves should not press against a wall."
+      ],
+      "problems": [
+        {
+          "symptom": "Several lower leaves turn yellow at once, the soil smells musty",
+          "cause": "Too much water or waterlogging, starting root rot",
+          "fix": "Let the soil dry, empty the saucer; with rotten roots repot and cut off the brown roots."
+        },
+        {
+          "symptom": "A single lower leaf slowly turns yellow",
+          "cause": "Normal ageing",
+          "fix": "Wait until it has faded, then pull it off."
+        },
+        {
+          "symptom": "Dark, glassy or greasy-looking patches",
+          "cause": "Chilling damage (below about 13–15 °C, cold pane, draught)",
+          "fix": "Move it somewhere warmer. Damaged leaves do not recover; remove them once new growth appears."
+        },
+        {
+          "symptom": "Brown, dry leaf tips or edges",
+          "cause": "Dry air, salts from fertiliser or hard water, uneven watering",
+          "fix": "Water more evenly, use soft water, feed less, flush the soil now and then."
+        },
+        {
+          "symptom": "Bleached or burnt patches only on the sunny side",
+          "cause": "Direct sun",
+          "fix": "Move it to a shadier spot. The patches stay, new leaves grow healthy."
+        },
+        {
+          "symptom": "Red or pink markings fade, stems get long",
+          "cause": "Too little light",
+          "fix": "Move it to a brighter spot without direct sun."
+        },
+        {
+          "symptom": "Leaves wilt, the soil has dried out completely",
+          "cause": "Too little water",
+          "fix": "Water thoroughly; soak a very dry root ball in water for 10–15 minutes."
+        },
+        {
+          "symptom": "White cottony tufts, sticky spots or fine webbing",
+          "cause": "Mealybugs, scale or spider mites",
+          "fix": "Isolate the plant, shower and wipe the leaves, dab mealybugs with alcohol, use a houseplant spray if needed."
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": 1,
+      "tier": 1,
+      "title": "Chinese Evergreen (Aglaonema) Care, Cultivation & Growing Guide (HGIC 1500) - Clemson Extension",
+      "url": "https://hgic.clemson.edu/factsheet/chinese-evergreen-aglaonema-care-cultivation-growing-guide/",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 2,
+      "tier": 2,
+      "title": "Toxic and Non-toxic Plants: Chinese Evergreen - ASPCA",
+      "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chinese-evergreen",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 3,
+      "tier": 3,
+      "title": "Pflegetipps für Aglaonema (Kolbenfaden) - PLNTS.com",
+      "url": "https://plnts.com/de/care/houseplants-family/aglaonema",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 4,
+      "tier": 3,
+      "title": "Aglaonema - Pflege und Fakten (Pflanzenlexikon) - feey",
+      "url": "https://feey-pflanzen.de/pages/aglaonema",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 5,
+      "tier": 3,
+      "title": "Chinese evergreen care: the complete guide - Houseplant Care HQ",
+      "url": "https://houseplantcarehq.com/chinese-evergreen-care/",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 6,
+      "tier": 3,
+      "title": "How to Care for a Chinese Evergreen in an Office - Plant Mom, PhD",
+      "url": "https://www.plantmomphd.com/resources/chinese-evergreen.html",
+      "retrieved": "2026-12-31"
+    },
+    {
+      "id": 7,
+      "tier": 3,
+      "title": "Aglaonema Plant Care: Light, Water, Cold Limits and Fixes - Garden Popora",
+      "url": "https://gardenpopora.com/blog/aglaonema-plant-care/",
+      "retrieved": "2026-12-31"
+    }
+  ]
+}

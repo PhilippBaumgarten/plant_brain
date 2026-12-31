@@ -14,7 +14,7 @@ from .const import (
     SOIL_STATES, TASKS,
 )
 from .coordinator import PlantCoordinator
-from .knowledge_store import async_get_kb, async_import_species
+from .knowledge_store import async_get_kb, async_import_species, ui_language
 
 PLANT = {vol.Required(ATTR_DEVICE_ID): cv.string}
 
@@ -51,8 +51,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def set_health(call: ServiceCall) -> None:
         await _coordinator(hass, call).async_set_health(call.data["health"])
 
+    async def get_care_guide(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(hass, call)
+        language = call.data.get("language") or ui_language(hass)
+        return {"plant": coordinator.plant_name, "data_quality": coordinator.profile.data_quality,
+                **coordinator.care_guide(language)}
+
     async def _reload_entries() -> None:
-        """Species files are matched by botanical name: re-evaluate every plant."""
+        """Care guide entries are matched by the plant name: re-evaluate every plant."""
         for entry in hass.config_entries.async_entries(DOMAIN):
             if entry.state is ConfigEntryState.LOADED:
                 hass.config_entries.async_schedule_reload(entry.entry_id)
@@ -81,6 +87,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
         vol.Optional("hours"): vol.All(vol.Coerce(float), vol.Range(min=0.5, max=24 * 60))}))
     hass.services.async_register(DOMAIN, "set_health", set_health, vol.Schema(
         {**PLANT, vol.Required("health"): vol.In(HEALTH_STATES)}))
+    hass.services.async_register(DOMAIN, "get_care_guide", get_care_guide, vol.Schema(
+        {**PLANT, vol.Optional("language"): vol.In(["de", "en"])}), supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, "reload_knowledge", reload_knowledge, vol.Schema({}))
     hass.services.async_register(DOMAIN, "import_species", import_species,
                                  vol.Schema({vol.Required("url"): cv.url}),

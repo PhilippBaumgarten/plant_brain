@@ -12,7 +12,7 @@ if "pb" not in sys.modules:
 model = importlib.import_module("pb.model")
 consensus = importlib.import_module("pb.consensus")
 knowledge = importlib.import_module("pb.knowledge")
-taxonomy = importlib.import_module("pb.taxonomy")
+names = importlib.import_module("pb.names")
 lifecycle = importlib.import_module("pb.lifecycle")
 solar = importlib.import_module("pb.solar")
 microclimate = importlib.import_module("pb.microclimate")

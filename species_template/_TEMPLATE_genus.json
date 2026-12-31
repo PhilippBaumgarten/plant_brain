@@ -3,16 +3,160 @@
   "botanical_name": "Genus",
   "rank": "genus",
   "synonyms": [],
-  "common_names": {"de": "Deutscher Gattungsname", "en": "English genus name"},
+  "aliases": [
+    "Common name to find the entry"
+  ],
+  "common_names": {
+    "de": "Deutscher Gattungsname",
+    "en": "English genus name"
+  },
   "reviewed": "YYYY-MM-DD",
   "approved_by": "",
   "care": {
-    "watering_group": {"evidence": [
-      {"source": 1, "value": "orchid_bark"},
-      {"source": 2, "value": "orchid_bark"}]}
+    "watering_group": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": "orchid_bark"
+        },
+        {
+          "source": 2,
+          "value": "orchid_bark"
+        }
+      ]
+    },
+    "temp_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 28
+        },
+        {
+          "source": 2,
+          "value": 27
+        }
+      ]
+    },
+    "temp_opt_min_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 18
+        },
+        {
+          "source": 2,
+          "value": 18
+        }
+      ]
+    },
+    "temp_opt_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 26
+        },
+        {
+          "source": 2,
+          "value": 27
+        }
+      ]
+    },
+    "humidity_opt_min_pct": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 50
+        },
+        {
+          "source": 2,
+          "value": 40
+        }
+      ]
+    },
+    "humidity_opt_max_pct": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 70
+        },
+        {
+          "source": 2,
+          "value": 60
+        }
+      ]
+    }
+  },
+  "toxicity": {
+    "cats": "unknown",
+    "dogs": "unknown",
+    "horses": "unknown",
+    "humans": "unknown",
+    "sources": [
+      1
+    ]
+  },
+  "guide": {
+    "de": {
+      "summary": "Kurzbeschreibung: Herkunft, Charakter, häufigster Fehler.",
+      "watering": "Wann gießen (Prüftiefe), wie gießen, Wasserqualität, Sommer und Winter.",
+      "fertilizing": "Monate, Abstand, Dünger und Dosis, Winter, nach dem Umtopfen.",
+      "temperature": "Optimaler Bereich, Grenze für Schäden, Heizung und Zugluft.",
+      "humidity": "Bereich, ob trockene Luft vertragen wird, Tipps.",
+      "light": "Lichtbedarf, direkte Sonne, Fensterrichtung, Zeichen für zu viel oder zu wenig Licht.",
+      "repotting": "Abstand, Monate, Erde, Topf.",
+      "toxicity": "Für wen giftig, Stoff, Symptome.",
+      "propagation": "Methoden und Zeitpunkt.",
+      "tips": [
+        "Tipp 1",
+        "Tipp 2",
+        "Tipp 3"
+      ],
+      "problems": [
+        {
+          "symptom": "Was man sieht",
+          "cause": "Wahrscheinliche Ursache",
+          "fix": "Was hilft"
+        }
+      ]
+    },
+    "en": {
+      "summary": "Short description: origin, character, most common mistake.",
+      "watering": "When to water (check depth), how, water quality, summer and winter.",
+      "fertilizing": "Months, interval, fertiliser and strength, winter, after repotting.",
+      "temperature": "Optimal range, damage limit, radiators and draughts.",
+      "humidity": "Range, whether dry air is tolerated, tips.",
+      "light": "Light needs, direct sun, window direction, signs of too much or too little light.",
+      "repotting": "Interval, months, soil, pot.",
+      "toxicity": "Toxic to whom, substance, symptoms.",
+      "propagation": "Methods and timing.",
+      "tips": [
+        "Tip 1",
+        "Tip 2",
+        "Tip 3"
+      ],
+      "problems": [
+        {
+          "symptom": "What you see",
+          "cause": "Likely cause",
+          "fix": "What helps"
+        }
+      ]
+    }
   },
   "sources": [
-    {"id": 1, "tier": 1, "title": "Botanical garden page for the genus", "url": "https://example.org/genus", "retrieved": "YYYY-MM-DD"},
-    {"id": 2, "tier": 2, "title": "Specialist society care sheet for the genus", "url": "https://example.net/genus", "retrieved": "YYYY-MM-DD"}
+    {
+      "id": 1,
+      "tier": 1,
+      "title": "Botanical garden page for the genus",
+      "url": "https://example.org/genus",
+      "retrieved": "YYYY-MM-DD"
+    },
+    {
+      "id": 2,
+      "tier": 2,
+      "title": "Specialist society care sheet for the genus",
+      "url": "https://example.net/genus",
+      "retrieved": "YYYY-MM-DD"
+    }
   ]
 }

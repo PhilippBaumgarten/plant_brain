@@ -2,41 +2,298 @@
   "id": "genus_species",
   "botanical_name": "Genus species",
   "rank": "species",
-  "synonyms": ["Oldgenus species"],
-  "common_names": {"de": "Deutscher Name", "en": "English name"},
+  "synonyms": [
+    "Oldgenus species"
+  ],
+  "aliases": [
+    "Common name to find the entry"
+  ],
+  "common_names": {
+    "de": "Deutscher Name",
+    "en": "English name"
+  },
   "reviewed": "YYYY-MM-DD",
   "approved_by": "",
   "care": {
-    "watering_group": {"evidence": [
-      {"source": 1, "value": "topdry", "quote_short": "allow top inch to dry"},
-      {"source": 2, "value": "topdry"},
-      {"source": 3, "value": "moist"}]},
-    "growth_months": {"evidence": [
-      {"source": 1, "value": [3, 4, 5, 6, 7, 8, 9]},
-      {"source": 2, "value": [4, 5, 6, 7, 8, 9]}]},
-    "fertilize_interval_days": {"evidence": [
-      {"source": 1, "value": 14},
-      {"source": 2, "value": [14, 21]}]},
-    "winter_fertilize_interval_days": {"value": null, "status": "verified", "sources": [1, 2]},
-    "repot_interval_years": {"evidence": [
-      {"source": 1, "value": [2, 3]},
-      {"source": 3, "value": 2}]},
-    "repot_months": {"evidence": [
-      {"source": 1, "value": [3, 4, 5]},
-      {"source": 2, "value": [3, 4]}]},
-    "repot_fertilize_pause_weeks": {"evidence": [
-      {"source": 1, "value": [4, 6]},
-      {"source": 2, "value": 6}]},
-    "temp_min_c": {"evidence": [
-      {"source": 1, "value": 16},
-      {"source": 2, "value": 15}]},
-    "humidity_min_pct": {"evidence": [
-      {"source": 2, "value": 50},
-      {"source": 3, "value": 60}]}
+    "watering_group": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": "topdry",
+          "quote_short": "allow top inch to dry"
+        },
+        {
+          "source": 2,
+          "value": "topdry"
+        },
+        {
+          "source": 3,
+          "value": "moist"
+        }
+      ]
+    },
+    "growth_months": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "source": 2,
+          "value": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      ]
+    },
+    "fertilize_interval_days": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 14
+        },
+        {
+          "source": 2,
+          "value": [
+            14,
+            21
+          ]
+        }
+      ]
+    },
+    "winter_fertilize_interval_days": {
+      "value": null,
+      "status": "verified",
+      "sources": [
+        1,
+        2
+      ]
+    },
+    "repot_interval_years": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            2,
+            3
+          ]
+        },
+        {
+          "source": 3,
+          "value": 2
+        }
+      ]
+    },
+    "repot_months": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "source": 2,
+          "value": [
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "repot_fertilize_pause_weeks": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": [
+            4,
+            6
+          ]
+        },
+        {
+          "source": 2,
+          "value": 6
+        }
+      ]
+    },
+    "temp_min_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 16
+        },
+        {
+          "source": 2,
+          "value": 15
+        }
+      ]
+    },
+    "humidity_min_pct": {
+      "evidence": [
+        {
+          "source": 2,
+          "value": 50
+        },
+        {
+          "source": 3,
+          "value": 60
+        }
+      ]
+    },
+    "temp_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 28
+        },
+        {
+          "source": 2,
+          "value": 27
+        }
+      ]
+    },
+    "temp_opt_min_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 18
+        },
+        {
+          "source": 3,
+          "value": 18
+        }
+      ]
+    },
+    "temp_opt_max_c": {
+      "evidence": [
+        {
+          "source": 1,
+          "value": 26
+        },
+        {
+          "source": 3,
+          "value": 27
+        }
+      ]
+    },
+    "humidity_opt_min_pct": {
+      "evidence": [
+        {
+          "source": 2,
+          "value": 50
+        },
+        {
+          "source": 3,
+          "value": 40
+        }
+      ]
+    },
+    "humidity_opt_max_pct": {
+      "evidence": [
+        {
+          "source": 2,
+          "value": 70
+        },
+        {
+          "source": 3,
+          "value": 60
+        }
+      ]
+    }
+  },
+  "toxicity": {
+    "cats": "unknown",
+    "dogs": "unknown",
+    "horses": "unknown",
+    "humans": "unknown",
+    "sources": [
+      1
+    ]
+  },
+  "guide": {
+    "de": {
+      "summary": "Kurzbeschreibung: Herkunft, Charakter, häufigster Fehler.",
+      "watering": "Wann gießen (Prüftiefe), wie gießen, Wasserqualität, Sommer und Winter.",
+      "fertilizing": "Monate, Abstand, Dünger und Dosis, Winter, nach dem Umtopfen.",
+      "temperature": "Optimaler Bereich, Grenze für Schäden, Heizung und Zugluft.",
+      "humidity": "Bereich, ob trockene Luft vertragen wird, Tipps.",
+      "light": "Lichtbedarf, direkte Sonne, Fensterrichtung, Zeichen für zu viel oder zu wenig Licht.",
+      "repotting": "Abstand, Monate, Erde, Topf.",
+      "toxicity": "Für wen giftig, Stoff, Symptome.",
+      "propagation": "Methoden und Zeitpunkt.",
+      "tips": [
+        "Tipp 1",
+        "Tipp 2",
+        "Tipp 3"
+      ],
+      "problems": [
+        {
+          "symptom": "Was man sieht",
+          "cause": "Wahrscheinliche Ursache",
+          "fix": "Was hilft"
+        }
+      ]
+    },
+    "en": {
+      "summary": "Short description: origin, character, most common mistake.",
+      "watering": "When to water (check depth), how, water quality, summer and winter.",
+      "fertilizing": "Months, interval, fertiliser and strength, winter, after repotting.",
+      "temperature": "Optimal range, damage limit, radiators and draughts.",
+      "humidity": "Range, whether dry air is tolerated, tips.",
+      "light": "Light needs, direct sun, window direction, signs of too much or too little light.",
+      "repotting": "Interval, months, soil, pot.",
+      "toxicity": "Toxic to whom, substance, symptoms.",
+      "propagation": "Methods and timing.",
+      "tips": [
+        "Tip 1",
+        "Tip 2",
+        "Tip 3"
+      ],
+      "problems": [
+        {
+          "symptom": "What you see",
+          "cause": "Likely cause",
+          "fix": "What helps"
+        }
+      ]
+    }
   },
   "sources": [
-    {"id": 1, "tier": 1, "title": "Botanical garden / university / RHS page", "url": "https://example.org/a", "retrieved": "YYYY-MM-DD"},
-    {"id": 2, "tier": 2, "title": "Specialist society / OpenPlantbook", "url": "https://example.net/b", "retrieved": "YYYY-MM-DD"},
-    {"id": 3, "tier": 3, "title": "Gardening magazine", "url": "https://example.com/c", "retrieved": "YYYY-MM-DD"}
+    {
+      "id": 1,
+      "tier": 1,
+      "title": "Botanical garden / university / RHS page",
+      "url": "https://example.org/a",
+      "retrieved": "YYYY-MM-DD"
+    },
+    {
+      "id": 2,
+      "tier": 2,
+      "title": "Specialist society / OpenPlantbook",
+      "url": "https://example.net/b",
+      "retrieved": "YYYY-MM-DD"
+    },
+    {
+      "id": 3,
+      "tier": 3,
+      "title": "Gardening magazine",
+      "url": "https://example.com/c",
+      "retrieved": "YYYY-MM-DD"
+    }
   ]
 }

@@ -8,9 +8,6 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.plant_brain.const import DOMAIN
-from custom_components.plant_brain.taxonomy import NameCheck
-
-CHECK = "custom_components.plant_brain.config_flow.async_check_name"
 GLOBAL = {"weather_entity": "weather.home", "outdoor_sensors": {}, "room_detection": {"source_classes": ["multisensor"]},
           "physics": {"window_transmission": 70, "heating_limit": 15, "radiator_offset": 6}}
 
@@ -34,6 +31,7 @@ async def test_user_creates_the_hub(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["options"]["weather_entity"] == "weather.home"
     assert result["options"]["source_classes"] == ["multisensor"]
+    assert result["options"]["clear_statistics"] is True          # default: statistics of deleted plants go too
 
 
 async def test_hub_only_once(hass: HomeAssistant, hub: MockConfigEntry) -> None:
@@ -53,41 +51,46 @@ async def _start_plant(hass, hub):
 
 async def test_add_plant(hass: HomeAssistant, hub: MockConfigEntry) -> None:
     result = await _start_plant(hass, hub)
-    with patch(CHECK, return_value=NameCheck("accepted", None, "1", "Orchidaceae", "GENUS")):
-        result = await hass.config_entries.subentries.async_configure(
-            result["flow_id"], {"botanical_name": "phalaenopsis HYBRID", "display_name": "Orchid"})
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"botanical_name": " phalaenopsis  HYBRID ", "display_name": "Orchid"})
     assert result["step_id"] == "location"
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {
         "area": "bedroom", "placement": "windowsill_radiator", "window_direction": "south",
         "plant_sensors": {}, "light_extras": {}})
     assert result["step_id"] == "pot"
+    assert result["description_placeholders"]["entry"].startswith("Phalaenopsis")   # care guide entry found
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {
         "pot_diameter_cm": 20, "pot_material": "plastic", "last_watered": "2026-12-27", "advanced": {}})
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["title"] == "Orchid"
     sub = next(iter(hub.subentries.values()))
-    assert sub.data["botanical_name"] == "Phalaenopsis hybrid" and sub.data["placement"] == "windowsill_radiator"
+    assert sub.data["botanical_name"] == "phalaenopsis HYBRID"          # stored as entered, nothing checked online
+    assert "taxon" not in sub.data and sub.data["placement"] == "windowsill_radiator"
     assert sub.data["light_factor"] == 1.0 and sub.data["location_area"] == "bedroom"
 
 
-@pytest.mark.parametrize(("name", "error"), [
-    ("Phalaenopsis", "name_genus_only"), ("Ficus sp.", "name_unspecific"),
-    ("orchid", "name_genus_only"),      # a common name is one word: ask for genus and species
-    ("4 orchids", "name_format"),       # not a botanical name at all
-])
-async def test_invalid_names(hass: HomeAssistant, hub: MockConfigEntry, name: str, error: str) -> None:
+@pytest.mark.parametrize("name", ["Aglaonema Crete Flame", "orchid", "Ficus sp.", "4 orchids"])
+async def test_any_name_is_accepted(hass: HomeAssistant, hub: MockConfigEntry, name: str) -> None:
     result = await _start_plant(hass, hub)
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"botanical_name": name})
-    assert result["errors"] == {"botanical_name": error}
-
-
-async def test_synonym_menu(hass: HomeAssistant, hub: MockConfigEntry) -> None:
-    result = await _start_plant(hass, hub)
-    with patch(CHECK, return_value=NameCheck("synonym", "Dracaena trifasciata", "9", "Asparagaceae", "SPECIES")):
-        result = await hass.config_entries.subentries.async_configure(
-            result["flow_id"], {"botanical_name": "Sansevieria trifasciata"})
-    assert result["type"] is FlowResultType.MENU and result["step_id"] == "name_synonym"
-    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"next_step_id": "use_suggestion"})
     assert result["step_id"] == "location"
+
+
+async def test_blank_name(hass: HomeAssistant, hub: MockConfigEntry) -> None:
+    result = await _start_plant(hass, hub)
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"botanical_name": "   "})
+    assert result["errors"] == {"botanical_name": "name_missing"}
+
+
+async def test_plant_without_entry_gets_the_same_flow(hass: HomeAssistant, hub: MockConfigEntry) -> None:
+    result = await _start_plant(hass, hub)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"botanical_name": "Monstera deliciosa"})
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {
+        "area": "bedroom", "placement": "room", "window_direction": "none", "plant_sensors": {}, "light_extras": {}})
+    assert result["step_id"] == "pot" and result["description_placeholders"]["entry"] == "-"
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {
+        "pot_diameter_cm": 20, "pot_material": "plastic", "advanced": {"watering_group": "moist"}})
+    assert result["type"] is FlowResultType.CREATE_ENTRY and result["title"] == "Monstera deliciosa"
 
 
 async def test_options_flow(hass: HomeAssistant, hub: MockConfigEntry) -> None:

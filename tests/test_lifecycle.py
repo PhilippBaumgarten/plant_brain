@@ -85,3 +85,18 @@ def test_placement_change_is_a_move_in_the_same_room():
     s["location"] = a
     lc.apply_move(s, "2026-12-28T10:00:00+00:00", b, "Bedroom", "Bedroom")
     assert s["moisture"] == 55.0 and s["log"][-1]["same_room"] is True
+
+
+def test_statistics_of_deleted_plants_only():
+    from types import SimpleNamespace as E
+
+    entries = [
+        E(entity_id="sensor.bedroom_orchid_moisture", platform="plant_brain", domain="sensor", unique_id="sub1_moisture"),
+        E(entity_id="sensor.bedroom_orchid_dli", platform="plant_brain", domain="sensor", unique_id="sub1_dli"),
+        E(entity_id="button.bedroom_orchid_watered", platform="plant_brain", domain="button", unique_id="sub1_mark_watered"),
+        E(entity_id="sensor.bedroom_fern_moisture", platform="plant_brain", domain="sensor", unique_id="sub12_moisture"),
+        E(entity_id="sensor.other_moisture", platform="other", domain="sensor", unique_id="sub1_moisture"),
+    ]
+    assert lc.owned_statistic_ids(entries, "plant_brain", ["sub1"]) == [
+        "sensor.bedroom_orchid_dli", "sensor.bedroom_orchid_moisture"]       # not sub12, not buttons, not others
+    assert lc.owned_statistic_ids(entries, "plant_brain", []) == []

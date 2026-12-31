@@ -3,8 +3,8 @@
 Pure Python (no Home Assistant import) so it can be unit tested anywhere.
 
 Rules
-- A value is "verified" when at least MIN_AGREEING independent sources agree
-  and at least one of them is tier 1 or 2 (botanical/academic or specialist).
+- A value is "verified" when at least MIN_AGREEING independent sources agree. Every kind of
+  source counts, shop and magazine pages included; the "tier" in an entry is information only.
 - Sources from the same web host count once (independence).
 - Numbers agree when their ranges overlap (a single number n is read as
   n +/- REL_TOL). Lists of months agree per month. Categories agree when equal.
@@ -18,7 +18,6 @@ from statistics import median
 from typing import Any
 
 MIN_AGREEING = 2
-MAX_TRUSTED_TIER = 2
 REL_TOL = 0.25
 
 # Which end of an agreeing range is the safe choice
@@ -30,13 +29,19 @@ STRATEGY: dict[str, str] = {
     "rotate_interval_days": "median",
     "temp_min_c": "max",                        # stricter lower limit
     "temp_max_c": "min",                        # stricter upper limit
+    "temp_opt_min_c": "median",                 # optimal range: shown, never alarmed
+    "temp_opt_max_c": "median",
+    "humidity_opt_min_pct": "median",
+    "humidity_opt_max_pct": "median",
     "humidity_min_pct": "max",
     "dli_min": "max",
     "dli_max": "min",
     "drain_factor": "median",
 }
 # Absolute tolerances where a relative one makes no sense
-ABS_TOL: dict[str, float] = {"temp_min_c": 2.0, "temp_max_c": 2.0, "humidity_min_pct": 10.0}
+ABS_TOL: dict[str, float] = {"temp_min_c": 2.0, "temp_max_c": 2.0, "humidity_min_pct": 10.0,
+                             "temp_opt_min_c": 2.0, "temp_opt_max_c": 2.0,
+                             "humidity_opt_min_pct": 10.0, "humidity_opt_max_pct": 10.0}
 CATEGORICAL = {"watering_group"}
 MONTH_FIELDS = {"growth_months", "repot_months"}
 # Tie-break for watering: the drier group is the conservative choice
@@ -46,7 +51,6 @@ DRYNESS = ["moist", "topdry", "mostlydry", "orchid_bark", "succulent"]
 @dataclass
 class Source:
     sid: int
-    tier: int
     origin: str  # host or title, used for independence
 
 
@@ -67,10 +71,6 @@ def _independent(ids: list[int], src: dict[int, Source]) -> list[int]:
             seen.add(o)
             out.append(i)
     return out
-
-
-def _trusted(ids: list[int], src: dict[int, Source]) -> bool:
-    return any(src[i].tier <= MAX_TRUSTED_TIER for i in ids)
 
 
 def _interval(v: Any, name: str = "") -> tuple[float, float]:
@@ -100,16 +100,18 @@ def _round_like(x: float, raws: list[Any]) -> float | int:
 def _numeric(name: str, ev: list[tuple[int, Any]], src: dict[int, Source]) -> Verdict:
     items = [(sid, _interval(v, name), v) for sid, v in ev]
     points = sorted({p for _, (a, b), _ in items for p in (a, b)})
+    strat = STRATEGY.get(name, "median")
     best: list = []
+    best_key: tuple[int, float] = (0, 0.0)
     for p in points:
         grp = [it for it in items if it[1][0] <= p <= it[1][1]]
         ids = _independent([g[0] for g in grp], src)
-        cur = _independent([g[0] for g in best], src)
-        if (len(ids), _trusted(ids, src)) > (len(cur), _trusted(cur, src)):
-            best = grp
+        # equally large agreeing groups: the conservative one (later point for "max", earlier otherwise)
+        key = (len(ids), p if strat == "max" else 0.0)
+        if key > best_key:
+            best, best_key = grp, key
     ids = _independent([g[0] for g in best], src)
-    strat = STRATEGY.get(name, "median")
-    if len(ids) >= MIN_AGREEING and _trusted(ids, src):
+    if len(ids) >= MIN_AGREEING:
         group = [g for g in best if g[0] in ids]
         # only values a source states AND every agreeing source accepts
         cands = [x for g in group for x in _stated(g[2])
@@ -130,7 +132,7 @@ def _months(ev: list[tuple[int, Any]], src: dict[int, Source]) -> Verdict:
         for m in months:
             per_month.setdefault(int(m), []).append(sid)
     agreed = sorted(m for m, ids in per_month.items()
-                    if len(_independent(ids, src)) >= MIN_AGREEING and _trusted(_independent(ids, src), src))
+                    if len(_independent(ids, src)) >= MIN_AGREEING)
     if agreed:
         ids = sorted({i for m in agreed for i in per_month[m]})
         return Verdict("verified", agreed, ids)
@@ -144,11 +146,10 @@ def _categorical(ev: list[tuple[int, Any]], src: dict[int, Source]) -> Verdict:
     for sid, v in ev:
         votes.setdefault(v, []).append(sid)
     ranked = sorted(votes.items(), key=lambda kv: (len(_independent(kv[1], src)),
-                    _trusted(_independent(kv[1], src), src),
                     DRYNESS.index(kv[0]) if kv[0] in DRYNESS else -1), reverse=True)
     val, ids = ranked[0]
     ids = _independent(ids, src)
-    if len(ids) >= MIN_AGREEING and _trusted(ids, src):
+    if len(ids) >= MIN_AGREEING:
         top_n = len(ids)
         rivals = [k for k, v in ranked[1:] if len(_independent(v, src)) == top_n]
         if not rivals:
