@@ -185,18 +185,13 @@ async def test_deleting_a_plant_clears_its_statistics(hass: HomeAssistant, entry
     hub_sensor = _entity_id(hass, entry, "sensor", "plants_to_water")
     hass.config_entries.async_update_entry(entry, options={**entry.options, "clear_statistics": enabled})
     await hass.async_block_till_done()
-    hass.config.components.add("recorder")
-    try:
-        with patch("homeassistant.components.recorder.get_instance") as recorder:
-            hass.config_entries.async_remove_subentry(entry, c.subentry_id)
-            await hass.async_block_till_done()
-    finally:
-        hass.config.components.discard("recorder")
-    clear = recorder.return_value.async_clear_statistics
+    with patch("custom_components.plant_brain.runtime.async_clear_statistics") as clear:
+        hass.config_entries.async_remove_subentry(entry, c.subentry_id)
+        await hass.async_block_till_done()          # the reload after the deletion clears the statistics
     if not enabled:
         assert not clear.called
         return
-    ids = clear.call_args.args[0]
+    ids = clear.call_args.args[1]
     assert moisture in ids and hub_sensor not in ids and all(i.startswith("sensor.") for i in ids)
 
 
@@ -204,14 +199,10 @@ async def test_removing_plantbrain_clears_all_statistics(hass: HomeAssistant, en
     c = _plant(entry)
     moisture = _entity_id(hass, entry, "sensor", "moisture", c)
     hub_sensor = _entity_id(hass, entry, "sensor", "plants_to_water")
-    hass.config.components.add("recorder")
-    try:
-        with patch("homeassistant.components.recorder.get_instance") as recorder:
-            await hass.config_entries.async_remove(entry.entry_id)
-            await hass.async_block_till_done()
-    finally:
-        hass.config.components.discard("recorder")
-    ids = recorder.return_value.async_clear_statistics.call_args.args[0]
+    with patch("custom_components.plant_brain.async_clear_statistics") as clear:
+        await hass.config_entries.async_remove(entry.entry_id)
+        await hass.async_block_till_done()
+    ids = clear.call_args.args[1]
     assert moisture in ids and hub_sensor in ids
 
 
